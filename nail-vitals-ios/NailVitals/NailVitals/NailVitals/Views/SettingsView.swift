@@ -21,6 +21,7 @@ struct SettingsView: View {
     @ObservedObject private var reminder = CheckupReminder.shared
     @State private var confirmDelete = false
     @State private var showStudy = false
+    @State private var showTestCapture = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -78,11 +79,15 @@ struct SettingsView: View {
                             Label("Study", systemImage: "person.2.fill")
                         }
                         .foregroundStyle(Theme.accent)
+                        Button { showTestCapture = true } label: {
+                            Label("Test capture", systemImage: "camera.aperture")
+                        }
+                        .foregroundStyle(Theme.accent)
                     }
                 } header: {
                     Text("Research tools")
                 } footer: {
-                    Text("For testing the app's accuracy. A model finger's result isn't saved.")
+                    Text("For testing the app's accuracy. A model finger's result isn't saved. Test capture records photos and clips for the new steps being built.")
                 }
 
                 Section {
@@ -98,6 +103,7 @@ struct SettingsView: View {
                 }
             }
             .sheet(isPresented: $showStudy) { StudyPanelView() }
+            .fullScreenCover(isPresented: $showTestCapture) { TestCaptureView() }
             .confirmationDialog("Delete all saved results from this phone?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete all results", role: .destructive) { history.deleteAll() }
             } message: {
