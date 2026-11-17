@@ -2,7 +2,7 @@
 //  ValidationData.swift
 //  NailVitals
 //
-//  The numbers behind "How accurate is this?" on each sign's page, read
+//  The numbers behind "What we've tested so far" on each sign's page, read
 //  from the bundled validation.json. Every value in that file comes from
 //  our own measured data (photo-lab reports); nothing is typed in from
 //  memory. Update the file when new study data is in.

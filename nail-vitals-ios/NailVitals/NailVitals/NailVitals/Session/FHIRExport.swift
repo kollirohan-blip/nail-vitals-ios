@@ -70,7 +70,7 @@ nonisolated enum FHIRExport {
                      "text": "Finger clubbing screen (Nail Vitals)"],
             "effectiveDateTime": date,
             "bodySite": ["text": "\(hand) index finger"],
-            "method": ["text": "Side-view smartphone photo; middle of \(readings.count) readings (nail angle readings: \(readingList))"],
+            "method": ["text": "Side-view smartphone photo; middle of \(readings.count) readings (nail angle readings: \(readingList)). \((session.provenance ?? .current()).summary)"],
             "device": ["display": "Nail Vitals iOS app (research prototype)"],
             "interpretation": [["text": assessment.verdict.label]],
             "note": notes,

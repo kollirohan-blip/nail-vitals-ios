@@ -55,6 +55,12 @@ nonisolated struct ScanSession: Codable, Identifiable, Equatable {
     /// Results for the other signs, as measured (they can't be worked out
     /// again without the photos). Nil in check-ups saved before v2.
     var extraSigns: [SignResult]?
+    /// Which method, spec and limits made this result. Nil in results
+    /// saved before Nov 16, 2026 (all made by method 1).
+    var provenance: Provenance?
+
+    /// The version of the measurement method behind this result.
+    var methodVersion: Int { provenance?.method ?? Provenance.methodBeforeRecords }
 
     var signs: [FingerSigns] { readings.map(\.signs) }
 
@@ -65,7 +71,7 @@ nonisolated struct ScanSession: Codable, Identifiable, Equatable {
 // nonisolated: decoded off the main actor (ScanHistory.decode).
 nonisolated extension ScanSession {
     private enum CodingKeys: String, CodingKey {
-        case id, date, hand, readings, extraSigns
+        case id, date, hand, readings, extraSigns, provenance
     }
 
     init(from decoder: Decoder) throws {
@@ -75,6 +81,8 @@ nonisolated extension ScanSession {
         hand = try c.decode(String.self, forKey: .hand)
         readings = try c.decode([StoredReading].self, forKey: .readings)
         extraSigns = try c.decodeIfPresent([Lenient<SignResult>].self, forKey: .extraSigns)?.compactMap(\.value)
+        // A record this build can't read doesn't cost the result.
+        provenance = (try? c.decodeIfPresent(Provenance.self, forKey: .provenance)) ?? nil
     }
 }
 
@@ -106,6 +114,13 @@ final class ScanHistory: ObservableObject {
 
     var latest: ScanSession? { sessions.last }
 
+    /// "2.0 (14)": the app's version and build, for a result's record.
+    nonisolated static var appVersion: String? {
+        guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else { return nil }
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        return build.map { "\(version) (\($0))" } ?? version
+    }
+
     func session(_ id: UUID) -> ScanSession? {
         sessions.first { $0.id == id }
     }
@@ -114,7 +129,8 @@ final class ScanHistory: ObservableObject {
     func add(readings: [FingerSigns], hand: MeasuredHand, extra: [SignResult] = []) {
         guard !readings.isEmpty else { return }
         sessions.append(ScanSession(date: Date(), hand: hand.rawValue, readings: readings.map(StoredReading.init),
-                                    extraSigns: extra.isEmpty ? nil : extra))
+                                    extraSigns: extra.isEmpty ? nil : extra,
+                                    provenance: .current(app: Self.appVersion)))
         save()
     }
 

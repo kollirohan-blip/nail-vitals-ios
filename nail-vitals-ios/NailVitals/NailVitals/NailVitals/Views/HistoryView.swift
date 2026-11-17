@@ -62,8 +62,8 @@ struct HistoryView: View {
             }
             .pickerStyle(.segmented)
 
-            let points = sameFinger.compactMap { session -> (date: Date, value: Double)? in
-                session.report.assessment.values[kind].map { (session.date, $0) }
+            let points = sameFinger.compactMap { session -> (date: Date, value: Double, method: Int)? in
+                session.report.assessment.values[kind].map { (session.date, $0, session.methodVersion) }
             }
             if points.count >= 2 {
                 SignTrendCard(kind: kind, sessions: sameFinger)
@@ -83,14 +83,15 @@ struct HistoryView: View {
     }
 
     /// The latest value against the one before.
-    private func comparison(_ points: [(date: Date, value: Double)]) -> some View {
+    private func comparison(_ points: [(date: Date, value: Double, method: Int)]) -> some View {
         let latest = points[points.count - 1], previous = points[points.count - 2]
         return VStack(alignment: .leading, spacing: 4) {
             Text(CheckupWording.comparison(kind, latest: latest.value, previous: previous.value, previousDate: previous.date))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .fixedSize(horizontal: false, vertical: true)
-            Text(CheckupWording.changeNote(kind, latest: latest.value, previous: previous.value))
+            Text(CheckupWording.changeNote(kind, latest: latest.value, previous: previous.value,
+                                           sameMethod: latest.method == previous.method))
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

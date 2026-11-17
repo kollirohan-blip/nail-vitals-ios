@@ -82,7 +82,7 @@ struct AboutMeasurementsContent: View {
                     bullet("Lovibond's 1938 description, judged by eye at the bedside, put a normal nail angle near 160° and clubbing above 180°.")
                     bullet("Measured on silhouettes, healthy fingers averaged 168° (Bentley 1976). A 2001 JAMA review found that people without clubbing don't go above 176°. The app uses these measured values.")
                     bullet("Between a typical value and the limit there is no sharp line, so the app shows a \"close to the limit\" zone 3° either side of it, and needs 2 of the 3 signs to agree before it suggests talking to a doctor.")
-                    bullet("The limits were set by measuring fingers directly. Whether they hold exactly for a phone photo is what the app's own tests check; see \"How accurate is this?\" on your result.")
+                    bullet("The limits were set by measuring fingers directly. Whether they hold exactly for a phone photo is what the app's own tests check; see \"What we've tested so far\" on your result.")
                 }
 
                 section("Sources") {

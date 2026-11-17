@@ -32,7 +32,7 @@ struct NormsPanel: View {
                 Divider().opacity(0.5)
                 indexRow(index)
             }
-            Text("Percentile: the share of healthy fingers with a lower value. A high percentile means closer to the limit, not a better score.")
+            Text("Percentile: the estimated share of healthy fingers with a lower value, worked out from each study's average and spread (assuming a bell curve). A high percentile means closer to the limit, not a better score.")
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -77,7 +77,7 @@ struct NormsPanel: View {
     private func standing(_ kind: SignKind, _ value: Double) -> some View {
         let text: String
         if let p = PublishedNorms.percentile(kind, value) {
-            text = (kind == .lovibond && noDip ? ">99th" : PublishedNorms.percentileText(p)) + " percentile"
+            text = "about " + (kind == .lovibond && noDip ? ">99th" : PublishedNorms.percentileText(p)) + " percentile"
         } else {
             text = value < kind.threshold ? "below \(kind.formattedThreshold)" : "at or above \(kind.formattedThreshold)"
         }
@@ -93,7 +93,7 @@ struct NormsPanel: View {
     private func indexRow(_ index: Double) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Nail Vitals Index")
+                Text("Nail Vitals Index (experimental)")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 Text((noDip ? "≥ " : "") + String(format: "%+.1f", index))

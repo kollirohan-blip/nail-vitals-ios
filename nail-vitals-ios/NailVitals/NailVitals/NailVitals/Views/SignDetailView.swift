@@ -21,6 +21,8 @@ struct SignDetailView: View {
     var extra: [SignResult] = []
     /// Earlier assessments, newest first, for "Your recent results".
     var recent: [ScanSession] = []
+    /// What made this result; nil for one being shown before it's saved.
+    var provenance: Provenance? = nil
 
     @State private var shownAngle = ResultGauge.minAngle
     @State private var showScience = false
@@ -211,6 +213,11 @@ struct SignDetailView: View {
                 Text("Photos aren't kept: these numbers are what the result is built from.")
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
+                Text((provenance ?? .current()).summary)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("How this was measured: \((provenance ?? .current()).summary)")
             }
         }
     }
@@ -350,7 +357,7 @@ struct SignDetailView: View {
     @ViewBuilder
     private var accuracy: some View {
         if let validation = ValidationData.bundled[sign] {
-            card("How accurate is this?") {
+            card("What we've tested so far") {
                 ForEach(validation.lines, id: \.label) { line in
                     HStack(alignment: .firstTextBaseline) {
                         Text(line.label)
@@ -369,7 +376,8 @@ struct SignDetailView: View {
                         .foregroundStyle(Theme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Our own test data, last updated \(validation.updated).")
+                Text("Our own development tests, last updated \(validation.updated). They show how steady the measurement is; they aren't proof that it detects clubbing.")
+                    .fixedSize(horizontal: false, vertical: true)
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
             }

@@ -68,7 +68,13 @@ nonisolated enum CheckupWording {
     /// Whether a change is within how far the same finger usually moves
     /// from day to day (Repeatability). Never "better" or "worse": a change
     /// of a few degrees is usually how the finger was held.
-    static func changeNote(_ kind: SignKind, latest: Double, previous: Double) -> String {
+    /// - Parameter sameMethod: false when the two results were measured by
+    ///   different versions of the method; a difference between them may
+    ///   then come from the method, so no change is judged.
+    static func changeNote(_ kind: SignKind, latest: Double, previous: Double, sameMethod: Bool = true) -> String {
+        guard sameMethod else {
+            return "These two were measured with different versions of the app's method, so they can't be compared directly."
+        }
         guard let range = Repeatability.range95[kind] else { return "" }
         let usual = kind == .depthRatio ? String(format: "± %.2f", range) : String(format: "± %.0f°", range)
         if abs(latest - previous) <= range {

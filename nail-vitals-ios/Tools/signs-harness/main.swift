@@ -327,5 +327,123 @@ check("bigChangeAsksForAnotherAssessmentNotADiagnosis") {
         && !note.contains("worse") && !note.contains("better")
 }
 
+// MARK: - Provenance: what made a result
+
+check("provenanceRecordsTheLimitsAndMarginsInForce") {
+    let p = Provenance.current(app: "2.0 (1)")
+    return p.method == CheckupReport.clubbingAnalyzerVersion && p.spec == Provenance.specVersion
+        && p.limits == ["profile": 176, "hyponychial": 192, "depthRatio": 1.0]
+        && p.margins == ["profile": 3, "hyponychial": 3, "depthRatio": 0.03]
+        && p.limitsSource == "JAMA 2001" && p.app == "2.0 (1)"
+}
+check("newResultsAreSavedWithTheirProvenance") {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("nv-provenance-\(UUID().uuidString)")
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let url = folder.appendingPathComponent("History.json")
+    ScanHistory(url: url).add(readings: [reading(166, 179, 0.84)], hand: .right)
+    let saved = ScanHistory(url: url).sessions.first
+    return saved?.provenance?.method == 1 && saved?.provenance?.spec == Provenance.specVersion && saved?.methodVersion == 1
+}
+check("resultsSavedBeforeProvenanceLoadAsMethodOne") {
+    let s = ScanHistory.decode(Data(oldHistory.utf8))
+    return s.count == 1 && s[0].provenance == nil && s[0].methodVersion == 1
+}
+check("anUnreadableProvenanceRecordDoesntCostTheResult") {
+    let odd = oldHistory.replacingOccurrences(of: #""hand":"right","#, with: #""hand":"right","provenance":{"method":"two"},"#)
+    let s = ScanHistory.decode(Data(odd.utf8))
+    return s.count == 1 && s[0].provenance == nil && s[0].readings.count == 1
+}
+check("resultsFromDifferentMethodVersionsArentCompared") {
+    let note = CheckupWording.changeNote(.lovibond, latest: 166.8, previous: 174.6, sameMethod: false)
+    return note.contains("different versions") && !note.contains("day-to-day")
+}
+check("provenanceSummaryNamesMethodSpecAndSource") {
+    Provenance.current().summary == "Method 1 · spec \(Provenance.specVersion) · limits: JAMA 2001"
+}
+
+// MARK: - The measurement spec's rules, at their edges
+// (docs/accuracy/measurement-spec.md)
+
+check("specAValueExactlyAtItsLimitIsNotAbove") {
+    SignKind.lovibond.status(of: 176) == .nearThreshold
+        && ClubbingAssessment(readings: [reading(176, 192, 1.0)]).aboveCount == 0
+}
+check("specTheMeasureAgainBandIsThreeDegreesEitherSide") {
+    SignKind.lovibond.status(of: 172.9) == .typical && SignKind.lovibond.status(of: 173) == .nearThreshold
+        && SignKind.lovibond.status(of: 179) == .nearThreshold && SignKind.lovibond.status(of: 179.1) == .above
+        && SignKind.hyponychial.status(of: 188.9) == .typical && SignKind.hyponychial.status(of: 195.1) == .above
+        && SignKind.depthRatio.status(of: 0.969) == .typical && SignKind.depthRatio.status(of: 1.031) == .above
+}
+check("specOneSignPastItsLimitIsMeasureAgainNotAFlag") {
+    ClubbingAssessment(readings: [reading(181, 180, 0.85)]).verdict == .measureAgain
+}
+check("specTwoSignsPastTheirLimitsAreWorthDiscussing") {
+    ClubbingAssessment(readings: [reading(181, 196, 0.85)]).verdict == .worthDiscussing
+        && ClubbingAssessment(readings: [reading(166, 196, 1.05)]).verdict == .worthDiscussing
+}
+check("specOneSignNearItsLimitAloneIsTypical") {
+    ClubbingAssessment(readings: [reading(174, 180, 0.85)]).verdict == .typical
+}
+check("specTwoSignsNearTheirLimitsAreMeasureAgain") {
+    ClubbingAssessment(readings: [reading(174, 190, 0.85)]).verdict == .measureAgain
+}
+check("specThreeReadingsUseTheMiddleValueOfEachSign") {
+    let a = ClubbingAssessment(readings: [reading(160, 181, 0.90), reading(170, 175, 0.80), reading(165, 190, 0.85)])
+    return a.values[.lovibond] == 165 && a.values[.hyponychial] == 181 && a.values[.depthRatio] == 0.85
+        && a.readingCounts[.lovibond] == 3
+}
+check("specFewerThanThreeReadingsUseTheLatest") {
+    let a = ClubbingAssessment(readings: [reading(160, 181, 0.90), reading(170, 175, 0.80)])
+    return a.values[.lovibond] == 170 && a.readingCounts[.lovibond] == 1
+}
+check("specAnEvenNumberOfReadingsAveragesTheTwoMiddleOnes") {
+    ClubbingAssessment.median([160, 170, 166, 168]) == 167
+}
+check("specImplausibleReadingsAreLeftOut") {
+    let a = ClubbingAssessment(readings: [reading(305.7, 100, 2.0)])
+    return a.values.isEmpty && CheckupReport(readings: [reading(305.7, 100, 2.0)]).overall == .couldntCheck
+}
+check("specOneBadReadingCantMoveTheMiddleValuePastALimit") {
+    // Two typical readings and one wild one: the result stays typical.
+    ClubbingAssessment(readings: [reading(166, 179, 0.84), reading(199, 205, 1.2), reading(167, 180, 0.85)]).verdict == .typical
+}
+check("specTheOutsideAngleOfAStraightEdgeIs180") {
+    let angle = AngleAnalyzer.outsideAngle(nailPoint: CGPoint(x: 0, y: 0), cuticle: CGPoint(x: 0, y: 10),
+                                           skinPoint: CGPoint(x: 0, y: 20)) { _ in nil }
+    return angle.map { abs($0 - 180) < 1e-9 } ?? false
+}
+check("specADipReadsBelow180AndABulgeAbove") {
+    // The finger is to the left of this edge (x < 0 is inside). The cuticle
+    // sits 1 unit into the finger: a dip. Mirrored, it bulges outward.
+    let inside: (CGPoint) -> Bool? = { $0.x < 0 }
+    let dip = AngleAnalyzer.outsideAngle(nailPoint: CGPoint(x: 0, y: 0), cuticle: CGPoint(x: -1, y: 10),
+                                         skinPoint: CGPoint(x: 0, y: 20), isInsideFinger: { $0.x < -1.0001 ? true : inside($0) })
+    let bulge = AngleAnalyzer.outsideAngle(nailPoint: CGPoint(x: 0, y: 0), cuticle: CGPoint(x: 1, y: 10),
+                                           skinPoint: CGPoint(x: 0, y: 20), isInsideFinger: { $0.x < 1 })
+    guard let dip, let bulge else { return false }
+    return dip < 180 && bulge > 180 && abs((180 - dip) - (bulge - 180)) < 1e-6
+}
+check("specTheAngleIsInDegreesNotRadians") {
+    // A right-angle corner seen from outside a convex shape reads 270.
+    let angle = AngleAnalyzer.outsideAngle(nailPoint: CGPoint(x: 0, y: 0), cuticle: CGPoint(x: 10, y: 0),
+                                           skinPoint: CGPoint(x: 10, y: 10)) { $0.x < 10 && $0.y > 0 }
+    return angle.map { abs($0 - 270) < 1e-6 } ?? false
+}
+check("specAHealthyAverageSitsAtTheFiftiethPercentile") {
+    guard let p = PublishedNorms.percentile(.lovibond, 168.3), let z = PublishedNorms.z(.hyponychial, 178.87) else { return false }
+    return abs(p - 50) < 1e-9 && abs(z) < 1e-12 && PublishedNorms.percentile(.depthRatio, 0.85) == nil
+}
+check("specTheIndexIsTheAverageOfTheTwoZScores") {
+    // One SD above on both angles is +1; the depth ratio never counts.
+    guard let i = PublishedNorms.index([.lovibond: 168.3 + 3.6, .hyponychial: 178.87 + 4.70, .depthRatio: 2.0]) else { return false }
+    return abs(i - 1) < 1e-9
+}
+check("specDisplayRoundingNeverChangesTheStoredValue") {
+    let a = ClubbingAssessment(readings: [reading(175.96, 191.96, 0.996)])
+    return a.values[.lovibond] == 175.96 && SignKind.lovibond.formatted(175.96) == "176.0°"
+        && a.aboveCount == 0 && SignKind.depthRatio.formatted(0.996) == "1.00"
+}
+
 print(failures == 0 ? "signs-harness: all checks passed" : "signs-harness: \(failures) check(s) FAILED")
 exit(failures == 0 ? 0 : 1)

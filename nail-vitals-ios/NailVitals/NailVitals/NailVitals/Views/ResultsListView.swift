@@ -100,7 +100,8 @@ struct SessionDetailView: View {
         .navigationDestination(item: $openSign) { sign in
             if let session = history.session(id) {
                 SignDetailView(sign: sign, readings: session.signs, extra: session.extraSigns ?? [],
-                               recent: history.sessions.filter { $0.id != id && $0.date < session.date }.reversed())
+                               recent: history.sessions.filter { $0.id != id && $0.date < session.date }.reversed(),
+                               provenance: session.provenance)
             }
         }
         .confirmationDialog("Delete this result?", isPresented: $confirmDelete, titleVisibility: .visible) {
