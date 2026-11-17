@@ -20,3 +20,4 @@ server/gemini-proxy/node_modules/
 __pycache__/
 nail-vitals-ios/Tools/signs-harness/signs-harness
 nail-vitals-ios/Tools/*/build.log
+nail-vitals-ios/Tools/accuracy-lab/accuracy-lab

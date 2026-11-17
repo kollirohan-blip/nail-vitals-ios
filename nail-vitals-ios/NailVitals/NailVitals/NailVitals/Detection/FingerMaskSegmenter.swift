@@ -76,9 +76,18 @@ nonisolated final class FingerMaskSegmenter {
     /// photo. Cropped to the finger, the edge sat 1-1.5 px from the real one
     /// and repeat photos of one finger agreed about twice as closely.
     /// nil when the crop is too small or the mask finds nothing in it.
-    func segmentAroundFinger(pixelBuffer: CVPixelBuffer, tip: CGPoint, dip: CGPoint, pip: CGPoint, mcp: CGPoint) -> DetectedSilhouette? {
+    /// - Parameter variation: moves and resizes the crop a little (shares
+    ///   of its size), so the mask model sees the same finger on a
+    ///   different pixel grid. nil = the standard crop.
+    func segmentAroundFinger(pixelBuffer: CVPixelBuffer, tip: CGPoint, dip: CGPoint, pip: CGPoint, mcp: CGPoint,
+                             variation: CropVariation? = nil) -> DetectedSilhouette? {
         let imageSize = CGSize(width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))
-        let crop = Self.fingerCrop(tip: tip, pip: pip, mcp: mcp, imageSize: imageSize)
+        var crop = Self.fingerCrop(tip: tip, pip: pip, mcp: mcp, imageSize: imageSize)
+        if let v = variation {
+            crop = crop.insetBy(dx: -crop.width * (v.scale - 1) / 2, dy: -crop.height * (v.scale - 1) / 2)
+                .offsetBy(dx: crop.width * v.shiftX, dy: crop.height * v.shiftY)
+                .integral.intersection(CGRect(origin: .zero, size: imageSize))
+        }
         guard crop.width >= 64, crop.height >= 64, let cropBuffer = render(pixelBuffer, cropTo: crop),
               let silhouette = segment(pixelBuffer: cropBuffer, fingertipHint: CGPoint(x: dip.x - crop.minX, y: dip.y - crop.minY))
         else { return nil }
@@ -86,9 +95,17 @@ nonisolated final class FingerMaskSegmenter {
         return DetectedSilhouette(boundingBox: MaskGeometry.boundingRect(of: points), contourPoints: points, imageSize: imageSize)
     }
 
-    func segmentAroundFinger(pixelBuffer: CVPixelBuffer, hand: HandLandmarks) -> DetectedSilhouette? {
+    func segmentAroundFinger(pixelBuffer: CVPixelBuffer, hand: HandLandmarks, variation: CropVariation? = nil) -> DetectedSilhouette? {
         segmentAroundFinger(pixelBuffer: pixelBuffer, tip: hand.indexTip.point, dip: hand.indexDIP.point,
-                            pip: hand.indexPIP.point, mcp: hand.indexMCP.point)
+                            pip: hand.indexPIP.point, mcp: hand.indexMCP.point, variation: variation)
+    }
+
+    /// A small change to the crop around the finger: a shift (shares of the
+    /// crop's width and height) and a resize about its centre.
+    nonisolated struct CropVariation: Equatable {
+        var shiftX: CGFloat
+        var shiftY: CGFloat
+        var scale: CGFloat
     }
 
     /// Around the finger, whichever way it points: from a quarter of its

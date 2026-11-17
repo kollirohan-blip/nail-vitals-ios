@@ -62,3 +62,12 @@ cd nail-vitals-ios/Tools/photo-lab
 - the app's bias against the raters' average has a 95% interval that excludes 0.
 
 Otherwise the slide says "offset not confirmed; no correction applied." Both are honest results.
+
+## Reading the report: compare like with like (added Nov 17)
+- **Three dots and the app measure slightly different things.** A rater's angle comes from three dots (nail, cuticle, skin). The app fits a straight line to the outline on each side of the cuticle. Because the skin fold is rounded where it meets the nail, three dots read about 1–3° higher than fitted lines on the same finger.
+- **So the report lists each rater three ways:**
+  - `<initials>`: the dots as placed.
+  - `<initials>+edge`: the dots moved onto the finger's outline.
+  - `<initials>+lines`: lines fitted to the outline between the rater's own dots. **This is the fair comparison with the app:** the rater still chooses where the cuticle is and how far along the nail and skin to look; only the way the angle is drawn matches the app.
+- **What to report:** app against `+lines` for the profile angle (bias and 95% limits), and say that plain three-dot labels read higher and why.
+- **First look (4 photos, one rater, Nov 17):** the app is 3.0° below `+edge` and 1.6° below `+lines` (95% limits −3.7° to +0.5°).

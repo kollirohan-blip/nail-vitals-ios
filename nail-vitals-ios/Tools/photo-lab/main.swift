@@ -173,6 +173,19 @@ if args.contains("--nails") {
     runNailLab(args, outDir: outDir)
     exit(0)
 }
+// --dump folder: also write each capture's outline, joints, checks and
+// automatic measurement as <name>.json there, so Tools/accuracy-lab can
+// try measurement changes on every saved capture without re-running Vision.
+var dumpDir: String?
+if let i = args.firstIndex(of: "--dump"), i + 1 < args.count { dumpDir = args[i + 1]; args.removeSubrange(i...i + 1) }
+// --jitter n: with --dump, also outline each photo n more times on
+// slightly moved and resized crops (written as <name>~1.json ...), to
+// measure how much a reading moves from the outline step alone.
+var jitterCount = 0
+if let i = args.firstIndex(of: "--jitter"), i + 1 < args.count, let n = Int(args[i + 1]) { jitterCount = n; args.removeSubrange(i...i + 1) }
+// --no-annotated: skip the annotated PNG (faster when only dumping).
+let skipAnnotated = args.contains("--no-annotated")
+args.removeAll { $0 == "--no-annotated" }
 // --report: compare the app with Label-mode labels (see Report.swift).
 let makeReport = args.contains("--report")
 args.removeAll { $0 == "--report" }
@@ -420,8 +433,74 @@ for path in args {
     }
     let outPath = (outDir as NSString).appendingPathComponent("\(name)-annotated.png")
     let labels = isDir.boolValue ? Array(Report.labels(in: path).values) : []
-    writeAnnotated(image, silhouette: silhouette, hand: hand, result: result, truth: truth, signs: signs, labels: labels, to: outPath)
-    print("  annotated: \(outPath)")
+    if !skipAnnotated {
+        writeAnnotated(image, silhouette: silhouette, hand: hand, result: result, truth: truth, signs: signs, labels: labels, to: outPath)
+        print("  annotated: \(outPath)")
+    }
+    if let dumpDir, let silhouette {
+        func xy(_ p: CGPoint?) -> Any { p.map { [Double($0.x), Double($0.y)] as Any } ?? NSNull() }
+        func num(_ v: Double?) -> Any { v.map { $0.isFinite ? $0 as Any : NSNull() } ?? NSNull() }
+        var json: [String: Any] = [
+            "name": name, "path": path, "imageWidth": image.width, "imageHeight": image.height,
+            "cropped": cropped,
+            "contour": silhouette.contourPoints.flatMap { [Double($0.x), Double($0.y)] },
+            "tip": xy(tipPoint), "dip": xy(dipPoint),
+            "pip": xy(hand?.indexPIP.point), "mcp": xy(hand?.indexMCP.point), "thumb": xy(hand?.thumbTip?.point),
+            "fromOutline": hand?.fromOutline ?? false,
+            "handConfidence": num(hand.map { Double($0.minIndexConfidence) }),
+            "fill": num(hand?.fingerLengthFraction), "tilt": num(hand?.tiltFromVerticalDegrees),
+            "dipFlexion": num(hand?.dipFlexionDegrees), "pipFlexion": num(hand?.pipFlexionDegrees),
+            "knuckleSpread": num(hand?.knuckleSpread), "turned": visionHand?.isClearlyTurned ?? false,
+            "sharpness": num(sharpness), "blurry": blurry,
+            "confirmedAngle": num(confirmedAngle), "truthCuticle": xy(truth), "noDip": noDip,
+            "labels": Report.labels(in: path).mapValues { label in
+                Dictionary(uniqueKeysWithValues: label.placedPoints.map { ("\($0.key)", [Double($0.value.x), Double($0.value.y)]) })
+            },
+        ]
+        if let s = Optional(silhouette), let h = hand,
+           let contrast = BackgroundContrast.measure(contour: s.contourPoints, tip: h.indexTip.point, dip: h.indexDIP.point, in: buffer) {
+            json["contrast"] = contrast
+        }
+        if let hand, let dip = dipPoint, let tip = tipPoint, let frame = FingerSignsAnalyzer.FingerFrame(tip: tip, dip: dip) {
+            json["nailOnPlus"] = hand.isOnNailSide(frame.point(along: 0, across: frame.length)).map { $0 as Any } ?? NSNull()
+        }
+        if let marker = nailMarker {
+            json["auto"] = ["side": marker.side, "angle": marker.angleDegrees, "index": marker.inflectionIndex, "step": marker.step,
+                            "x": Double(marker.inflectionPoint.x), "y": Double(marker.inflectionPoint.y)] as [String: Any]
+        }
+        if let result { json["tipIndex"] = result.tipIndex; json["segmentLength"] = result.segmentLengthPixels }
+        if let s = signs {
+            json["signs"] = ["lovibond": num(s.lovibond), "hyponychial": num(s.hyponychial), "depthRatio": num(s.depthRatio)]
+        }
+        if isDir.boolValue, let data = try? Data(contentsOf: URL(fileURLWithPath: (path as NSString).appendingPathComponent("capture.json"))),
+           let meta = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            for key in ["participant", "createdAt", "measuredHand", "lighting", "torchOn", "skinTone"] { if let v = meta[key] { json[key] = v } }
+        }
+        try? FileManager.default.createDirectory(atPath: dumpDir, withIntermediateDirectories: true)
+        if let data = try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys]) {
+            try? data.write(to: URL(fileURLWithPath: (dumpDir as NSString).appendingPathComponent("\(name).json")))
+        }
+        if jitterCount > 0, cropped, let v = visionHand {
+            // The same fixed set of crop changes for every photo.
+            var seed: UInt64 = 20261116
+            func next() -> CGFloat {
+                seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                return CGFloat(Double(seed >> 11) / Double(1 << 53)) * 2 - 1
+            }
+            for n in 1...jitterCount {
+                let variation = FingerMaskSegmenter.CropVariation(shiftX: next() * 0.04, shiftY: next() * 0.04, scale: 1 + next() * 0.08)
+                guard let s = segmenter.segmentAroundFinger(pixelBuffer: buffer, hand: v, variation: variation) else { continue }
+                var copy = json
+                copy["name"] = "\(name)~\(n)"
+                copy["jitterOf"] = name
+                copy["contour"] = s.contourPoints.flatMap { [Double($0.x), Double($0.y)] }
+                copy["auto"] = nil
+                if let data = try? JSONSerialization.data(withJSONObject: copy, options: [.sortedKeys]) {
+                    try? data.write(to: URL(fileURLWithPath: (dumpDir as NSString).appendingPathComponent("\(name)~\(n).json")))
+                }
+            }
+        }
+    }
 
     if makeReport {
         // The app's own automatic measurement (not the user's confirmation).
@@ -463,6 +542,40 @@ for path in args {
                     snapped[k] = hypot(nearest.x - q.x, nearest.y - q.y) < 40 ? nearest : q
                 }
                 humans[name + "+edge"] = Report.values(HumanLabel(labeler: name, points: snapped))
+                // And the profile angle the way the app measures it: straight
+                // lines fitted to the outline between the person's cuticle
+                // dot and their nail and skin dots, as "<name>+lines". Three
+                // dots alone read about 1-3 deg higher than fitted lines,
+                // because the fold is rounded where the dots meet.
+                if let cut = snapped[.cuticle], let nail = snapped[.nail], let skin = snapped[.skin] {
+                    func index(_ q: CGPoint) -> Int {
+                        contour.indices.min { hypot(contour[$0].x - q.x, contour[$0].y - q.y) < hypot(contour[$1].x - q.x, contour[$1].y - q.y) }!
+                    }
+                    func direction(from a: Int, to b: Int) -> CGVector? {
+                        let n = contour.count
+                        let forward = (b - a + n) % n
+                        let step = forward <= n - forward ? 1 : -1
+                        let count = min(forward, n - forward)
+                        guard count >= 4 else { return nil }
+                        let pts = (0...count).map { contour[((a + step * $0) % n + n) % n] }
+                        let mx = pts.reduce(0) { $0 + $1.x } / CGFloat(pts.count), my = pts.reduce(0) { $0 + $1.y } / CGFloat(pts.count)
+                        var sxx: CGFloat = 0, syy: CGFloat = 0, sxy: CGFloat = 0
+                        for q in pts { sxx += (q.x - mx) * (q.x - mx); syy += (q.y - my) * (q.y - my); sxy += (q.x - mx) * (q.y - my) }
+                        let theta = 0.5 * atan2(2 * sxy, sxx - syy)
+                        var d = CGVector(dx: cos(theta), dy: sin(theta))
+                        if d.dx * (pts.last!.x - pts[0].x) + d.dy * (pts.last!.y - pts[0].y) < 0 { d = CGVector(dx: -d.dx, dy: -d.dy) }
+                        return d
+                    }
+                    let c = index(cut)
+                    if let u = direction(from: c, to: index(nail)), let v = direction(from: c, to: index(skin)) {
+                        let b = contour[c], reach: CGFloat = 100
+                        var values = Report.values(HumanLabel(labeler: name, points: snapped))
+                        values[.lovibond] = AngleAnalyzer.outsideAngle(
+                            nailPoint: CGPoint(x: b.x + u.dx * reach, y: b.y + u.dy * reach), cuticle: b,
+                            skinPoint: CGPoint(x: b.x + v.dx * reach, y: b.y + v.dy * reach)) { MaskGeometry.contains(contour, $0) }
+                        humans[name + "+lines"] = values
+                    }
+                }
             }
         }
         for (rater, values) in imageJ[name] ?? [:] { humans[rater] = values }
