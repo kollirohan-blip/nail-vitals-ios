@@ -14,7 +14,13 @@ if [ -z "$DEVICE" ]; then
     exit 1
 fi
 
+# The app's ID changed on Nov 26, 2026 (the old one could no longer be
+# signed); the old ID is kept as a fallback for a phone with the old app.
+BUNDLE="${BUNDLE:-com.Rohankolli.NailVitals.v2}"
 mkdir -p "$DEST"
 xcrun devicectl device copy from --device "$DEVICE" \
+    --domain-type appDataContainer --domain-identifier "$BUNDLE" \
+    --source Documents/Captures --destination "$DEST" \
+  || xcrun devicectl device copy from --device "$DEVICE" \
     --domain-type appDataContainer --domain-identifier com.Rohankolli.NailVitals \
     --source Documents/Captures --destination "$DEST"
