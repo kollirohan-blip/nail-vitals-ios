@@ -24,6 +24,10 @@ struct RangeBar: View {
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The marker slides from the low end to its value the first time the
+    /// bar shows.
+    @State private var arrived = false
     /// Room for the labels under the bar; grows with the text size.
     @ScaledMetric(relativeTo: .caption) private var labelHeight: CGFloat = 16
 
@@ -67,13 +71,14 @@ struct RangeBar: View {
                             .fill(Color.primary.opacity(0.55))
                             .frame(width: 6, height: 6)
                             .offset(x: min(max(width * scale.fraction(of: reading) - 3, 0), width - 6), y: 7)
+                            .opacity(arrived ? 1 : 0)
                     }
                     if let value {
                         Circle()
                             .fill(state.color)
                             .frame(width: 16, height: 16)
                             .overlay(Circle().stroke(Theme.card, lineWidth: 2.5))
-                            .offset(x: min(max(width * scale.fraction(of: value) - 8, 0), width - 16), y: 2)
+                            .offset(x: arrived ? min(max(width * scale.fraction(of: value) - 8, 0), width - 16) : 0, y: 2)
                     }
                     // Labels under the bar; the limit's sits under its tick.
                     Group {
@@ -95,6 +100,10 @@ struct RangeBar: View {
                 }
             }
             .frame(height: 24 + labelHeight)
+        }
+        .onAppear {
+            guard !arrived else { return }
+            withAnimation(reduceMotion ? nil : Motion.hero.delay(0.3)) { arrived = true }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(kind.plainName): \(shown), \(state.label). The limit is \(kind.formattedThreshold).")

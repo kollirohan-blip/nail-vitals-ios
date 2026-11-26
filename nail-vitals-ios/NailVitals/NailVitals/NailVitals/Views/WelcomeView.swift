@@ -36,12 +36,12 @@ struct WelcomeView: View {
                         .frame(width: i == page ? 22 : 8, height: 8)
                 }
             }
-            .animation(.easeOut(duration: 0.25), value: page)
+            .motion(Motion.standard, value: page)
             .accessibilityHidden(true)
 
             Button(page < pages - 1 ? "Continue" : "Get started") {
                 if page < pages - 1 {
-                    withAnimation(.easeOut(duration: 0.3)) { page += 1 }
+                    withAnimation(Motion.standard) { page += 1 }
                 } else {
                     onDone()
                 }
@@ -49,6 +49,8 @@ struct WelcomeView: View {
             .buttonStyle(.primaryAction)
             .disabled(!understood)
             .opacity(understood ? 1 : 0.45)
+            .motion(Motion.standard, value: understood)
+            .sensoryFeedback(.selection, trigger: understood)
             .padding(.horizontal, 24)
             .padding(.top, Spacing.component)
             .padding(.bottom, Spacing.component)
@@ -94,6 +96,7 @@ struct WelcomeView: View {
                     Image(systemName: understood ? "checkmark.circle.fill" : "circle")
                         .font(.title2)
                         .foregroundStyle(understood ? Theme.accent : Theme.secondaryText)
+                        .contentTransition(.symbolEffect(.replace))
                     Text("I understand this is a screening aid, not a diagnosis. Only a doctor can say what a result means.")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Theme.text)

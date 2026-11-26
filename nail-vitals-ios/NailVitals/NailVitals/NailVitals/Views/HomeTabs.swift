@@ -44,6 +44,8 @@ struct HomeTabs: View {
             }
         }
         .tint(Theme.accent)
+        // A light tick as the tab changes.
+        .sensoryFeedback(.selection, trigger: tab)
     }
 }
 

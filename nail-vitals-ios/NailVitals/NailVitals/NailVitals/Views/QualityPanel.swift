@@ -60,10 +60,10 @@ struct QualityPanel: View {
                     .foregroundStyle(Theme.secondaryText)
             } else {
                 Button {
-                    withAnimation(.easeOut(duration: 0.2)) { showNumbers.toggle() }
+                    withAnimation(Motion.standard) { showNumbers.toggle() }
                 } label: {
-                    Label(showNumbers ? "Hide the numbers" : "Show the numbers behind each check",
-                          systemImage: showNumbers ? "chevron.up" : "chevron.down")
+                    Label { Text(showNumbers ? "Hide the numbers" : "Show the numbers behind each check") }
+                        icon: { DisclosureChevron(open: showNumbers) }
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.accent)
                         .frame(minHeight: 44, alignment: .leading)

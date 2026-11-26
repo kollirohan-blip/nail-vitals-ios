@@ -67,11 +67,16 @@ struct HistoryView: View {
             }
             if points.count >= 2 {
                 SignTrendCard(kind: kind, sessions: sameFinger)
+                    .transition(.opacity)
                 comparison(points)
+                    .transition(.opacity)
             } else {
                 ExampleTrendCard(message: "Your \(kind.plainName.lowercased()) trend appears after 2 assessments of your \(hand.label.lowercased()) index finger. \(points.count == 1 ? "You have 1 so far." : "")")
+                    .transition(.opacity)
             }
         }
+        .motion(Motion.standard, value: kind)
+        .motion(Motion.standard, value: hand)
     }
 
     private var fingerPicker: some View {
@@ -89,6 +94,7 @@ struct HistoryView: View {
             Text(CheckupWording.comparison(kind, latest: latest.value, previous: previous.value, previousDate: previous.date))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
+                .contentTransition(.numericText())
                 .fixedSize(horizontal: false, vertical: true)
             Text(CheckupWording.changeNote(kind, latest: latest.value, previous: previous.value,
                                            sameMethod: latest.method == previous.method))

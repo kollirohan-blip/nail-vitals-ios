@@ -126,9 +126,9 @@ struct NormsPanel: View {
             .font(.caption)
             .foregroundStyle(Theme.secondaryText)
             Button {
-                withAnimation(.easeOut(duration: 0.2)) { showIndexMethod.toggle() }
+                withAnimation(Motion.standard) { showIndexMethod.toggle() }
             } label: {
-                Label("How it's calculated", systemImage: showIndexMethod ? "chevron.up" : "chevron.down")
+                Label { Text("How it's calculated") } icon: { DisclosureChevron(open: showIndexMethod) }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.accent)
                     .frame(minHeight: 44, alignment: .leading)
@@ -138,6 +138,7 @@ struct NormsPanel: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
+                    .transition(.unfold)
             }
         }
     }

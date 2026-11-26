@@ -10,6 +10,9 @@
 import SwiftUI
 
 struct SplashView: View {
+    /// Called as the splash starts to fade, so the screen under it can
+    /// begin its entrance while the splash fades away.
+    var onFading: () -> Void = {}
     let onFinished: () -> Void
 
     @State private var fingerProgress: CGFloat = 0
@@ -58,6 +61,7 @@ struct SplashView: View {
             withAnimation(.easeOut(duration: 0.5)) { angleProgress = 1 }
             withAnimation(.spring(response: 0.5, dampingFraction: 0.8).delay(0.15)) { showTitle = true }
             try? await Task.sleep(for: .milliseconds(1300))
+            onFading()
             withAnimation(.easeIn(duration: 0.35)) { fadingOut = true }
             try? await Task.sleep(for: .milliseconds(350))
             onFinished()

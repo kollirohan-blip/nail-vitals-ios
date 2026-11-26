@@ -25,14 +25,21 @@ struct HomeView: View {
     @State private var showNailCheck = false
     @State private var showSchamroth = false
     @State private var openLatest: UUID?
+    /// Where the dial's dot is; it sweeps to the latest result once.
+    @State private var shownAngle = ResultGauge.minAngle
+    /// The result the dial last swept to.
+    @State private var sweptTo: UUID?
+    @Namespace private var resultSpace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.splashFinished) private var splashFinished
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.component) {
-                    header
-                    statusLine
-                    hero
+                    header.arrives(0)
+                    statusLine.arrives(1)
+                    hero.arrives(2)
                     VStack(spacing: Spacing.tight) {
                         startButton
                         Text("3 guided side photos · about a minute")
@@ -41,8 +48,9 @@ struct HomeView: View {
                         fingerPicker
                             .padding(.top, Spacing.tight)
                     }
-                    moreTests
-                    footer
+                    .arrives(3)
+                    moreTests.arrives(4)
+                    footer.arrives(5)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, Spacing.component)
@@ -50,7 +58,10 @@ struct HomeView: View {
             .scrollBounceBehavior(.basedOnSize)
             .background(AppBackground())
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(item: $openLatest) { SessionDetailView(history: history, id: $0) }
+            .navigationDestination(item: $openLatest) { id in
+                SessionDetailView(history: history, id: id)
+                    .navigationTransition(.zoom(sourceID: id, in: resultSpace))
+            }
             .sheet(isPresented: $showSettings) {
                 SettingsView(history: history, onStartModelScan: onStartModelScan)
             }
@@ -98,12 +109,18 @@ struct HomeView: View {
             let report = latest.report
             Button { openLatest = latest.id } label: {
                 VStack(spacing: Spacing.tight) {
-                    ResultGauge(angle: angle, uncertainty: report.noDip ? 0 : (Repeatability.range95[.lovibond] ?? 0))
+                    ResultGauge(angle: shownAngle, uncertainty: report.noDip ? 0 : (Repeatability.range95[.lovibond] ?? 0))
                         .frame(width: 280, height: 170)
                         .accessibilityHidden(true)
-                    Text(report.noDip ? "≥180°" : SignKind.lovibond.formatted(angle))
-                        .heroNumber()
-                        .foregroundStyle(Theme.text)
+                    Group {
+                        if report.noDip {
+                            Text("≥180°")
+                        } else {
+                            RollingNumber(value: shownAngle) { SignKind.lovibond.formatted($0) }
+                        }
+                    }
+                    .heroNumber()
+                    .foregroundStyle(Theme.text)
                     HStack(spacing: Spacing.tight) {
                         StatePill(state: report.overall)
                         Text("Latest nail angle")
@@ -115,6 +132,10 @@ struct HomeView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.pressableCard)
+            .matchedTransitionSource(id: latest.id, in: resultSpace)
+            .onAppear { sweep(to: angle, for: latest.id) }
+            .onChange(of: latest.id) { sweep(to: angle, for: latest.id) }
+            .onChange(of: splashFinished) { sweep(to: angle, for: latest.id) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Latest nail angle \(report.noDip ? "180 degrees or more" : SignKind.lovibond.formatted(angle)), \(report.overall.label). Opens the result.")
         } else {
@@ -136,6 +157,16 @@ struct HomeView: View {
             .padding(.vertical, Spacing.tight)
             .accessibilityElement(children: .combine)
         }
+    }
+
+    /// Sweeps the dial from its low end to a result, once per result.
+    private func sweep(to angle: Double, for id: UUID) {
+        // Wait until the launch splash has gone, so the sweep is seen.
+        guard sweptTo != id, splashFinished else { return }
+        sweptTo = id
+        guard !reduceMotion else { shownAngle = angle; return }
+        shownAngle = ResultGauge.minAngle
+        withAnimation(Motion.hero.delay(0.35)) { shownAngle = angle }
     }
 
     private var startButton: some View {

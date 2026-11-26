@@ -24,6 +24,7 @@ let liveOutlineEnabled = true
 @main
 struct NailVitalsApp: App {
     @State private var showSplash = true
+    @State private var splashFading = false
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .automatic
 
     var body: some Scene {
@@ -32,10 +33,10 @@ struct NailVitalsApp: App {
                 if showDetectionLab {
                     DetectionLabView()
                 } else {
-                    ContentView(splashFinished: !showSplash)
+                    ContentView(splashFinished: !showSplash || splashFading)
                 }
                 if showSplash {
-                    SplashView { showSplash = false }
+                    SplashView(onFading: { splashFading = true }) { showSplash = false }
                         .zIndex(1)
                 }
             }

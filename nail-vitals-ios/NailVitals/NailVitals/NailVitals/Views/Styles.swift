@@ -55,7 +55,7 @@ struct PressableCardStyle: ButtonStyle {
             configuration.label
                 .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
                 .opacity(configuration.isPressed ? 0.72 : 1)
-                .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+                .animation(Motion.quick, value: configuration.isPressed)
         }
     }
 }
@@ -74,7 +74,7 @@ struct PrimaryActionStyle: ButtonStyle {
             .padding(.horizontal, Spacing.normal)
             .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .animation(Motion.quick, value: configuration.isPressed)
     }
 }
 

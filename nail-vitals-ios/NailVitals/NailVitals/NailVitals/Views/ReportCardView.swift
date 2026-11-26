@@ -58,6 +58,7 @@ struct ReportCardView: View {
                 .foregroundStyle(Theme.secondaryText)
 
             StateBanner(state: report.overall, title: report.headline, detail: bannerDetail(report))
+                .symbolEffect(.bounce, options: .nonRepeating, value: animated && !reduceMotion && revealed >= 1)
                 .reveal(1, of: shown)
 
             if readings.count < ClubbingAssessment.readingsForSteadyResult, report.measuredCount > 0 {
@@ -316,8 +317,8 @@ struct ReportCardView: View {
     private func startReveal(parts: Int) {
         guard animated, !reduceMotion else { return }
         for step in 1...parts {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + Double(step - 1) * 0.18) {
-                withAnimation(.easeOut(duration: 0.6)) { revealed = max(revealed, step) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + Double(step - 1) * 0.14) {
+                withAnimation(Motion.standard) { revealed = max(revealed, step) }
             }
         }
     }
@@ -327,6 +328,6 @@ private extension View {
     /// Hidden until the report card's reveal reaches `step`.
     func reveal(_ step: Int, of revealed: Int) -> some View {
         opacity(revealed >= step ? 1 : 0)
-            .offset(y: revealed >= step ? 0 : 8)
+            .offset(y: revealed >= step ? 0 : 10)
     }
 }

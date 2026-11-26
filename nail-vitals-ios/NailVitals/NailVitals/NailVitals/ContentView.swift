@@ -46,6 +46,7 @@ struct ContentView: View {
             }
             .onAppear(perform: showWelcomeOnFirstLaunch)
             .onChange(of: splashFinished) { _, _ in showWelcomeOnFirstLaunch() }
+            .environment(\.splashFinished, splashFinished)
     }
 
     private func showWelcomeOnFirstLaunch() {

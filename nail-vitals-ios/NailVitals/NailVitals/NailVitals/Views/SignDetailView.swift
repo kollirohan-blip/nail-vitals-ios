@@ -66,7 +66,7 @@ struct SignDetailView: View {
             headline(result, report, steady: steady)
                 .onAppear {
                     guard !reduceMotion else { shownAngle = angle; return }
-                    withAnimation(.easeOut(duration: 0.7)) { shownAngle = angle }
+                    withAnimation(Motion.hero.delay(0.15)) { shownAngle = angle }
                 }
 
             card("What it means") {
@@ -145,8 +145,14 @@ struct SignDetailView: View {
                 ZoneLegend()
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(result.valueText ?? "—")
-                    .heroNumber()
+                Group {
+                    if profile != nil, !report.noDip {
+                        RollingNumber(value: shownAngle) { SignKind.lovibond.formatted($0) }
+                    } else {
+                        Text(result.valueText ?? "—")
+                    }
+                }
+                .heroNumber()
                 if profile != nil, !report.noDip {
                     Text(String(format: "± %.0f°", range))
                         .font(.title3.weight(.semibold))
@@ -183,14 +189,14 @@ struct SignDetailView: View {
     private var clinicalDetails: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
-                withAnimation(.easeOut(duration: 0.2)) { showClinical.toggle() }
+                withAnimation(reduceMotion ? nil : Motion.standard) { showClinical.toggle() }
             } label: {
                 HStack {
                     Text("Clinical details")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.text)
                     Spacer()
-                    Image(systemName: showClinical ? "chevron.up" : "chevron.down")
+                    DisclosureChevron(open: showClinical)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.secondaryText)
                 }
@@ -200,6 +206,7 @@ struct SignDetailView: View {
             .buttonStyle(.plain)
             .accessibilityHint(showClinical ? "Hides each reading's numbers" : "Shows each reading's numbers")
             if showClinical {
+              VStack(alignment: .leading, spacing: 8) {
                 readingsTable
                 if let spread = QualityPanel.spreadText(readings) {
                     Text(spread)
@@ -218,6 +225,8 @@ struct SignDetailView: View {
                     .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel("How this was measured: \((provenance ?? .current()).summary)")
+              }
+              .transition(.unfold)
             }
         }
     }
