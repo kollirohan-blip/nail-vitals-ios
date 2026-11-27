@@ -160,18 +160,23 @@ struct InflectionPointConfirmation: View {
     // MARK: - Controls
 
     private var controls: some View {
-        VStack(spacing: 12) {
+        // With no dip, the headline comes first and the explanation under it.
+        let noDipHeadline = selectedSide.map { noDipNote != nil && liveAngles[$0] == nil } ?? false
+        return VStack(spacing: 12) {
+            if noDipHeadline {
+                Text("No dip where the nail meets the skin")
+                    .font(.title3.weight(.bold))
+                    .foregroundColor(Theme.text)
+                    .multilineTextAlignment(.center)
+            }
             if let noDipNote {
                 Text(noDipNote)
                     .font(.footnote.weight(.medium))
                     .foregroundColor(.primary.opacity(0.85))
                     .multilineTextAlignment(.center)
             }
-            if let side = selectedSide, noDipNote != nil, liveAngles[side] == nil {
-                Text("No dip where the nail meets the skin")
-                    .font(.title3.weight(.bold))
-                    .foregroundColor(Theme.text)
-                    .multilineTextAlignment(.center)
+            if noDipHeadline {
+                EmptyView()
             } else if let side = selectedSide {
                 Text("Is the dot where your nail meets the skin?")
                     .font(.body.weight(.semibold))

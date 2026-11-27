@@ -87,7 +87,7 @@ nonisolated struct CheckupReport {
         case .measureAgain:
             return "Assess again in good light, with your finger straight. If it reads the same on another day, mention it at your next doctor's visit."
         case .worthDiscussing:
-            return "Show this result to a doctor. In History, \"Share with your doctor\" makes a file you can share with them."
+            return "Show this result to a doctor. In Browse, \"Share with your doctor\" makes a file you can send them."
         case .couldntCheck:
             return "Try again in good light, in front of a plain background that's much lighter or darker than your skin."
         }

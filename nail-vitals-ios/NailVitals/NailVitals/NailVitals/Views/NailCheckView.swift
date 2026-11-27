@@ -232,7 +232,9 @@ struct NailCheckView: View {
                         Text("1×").font(.footnote.weight(.semibold)).frame(width: 36, height: 36)
                     }
                     .buttonStyle(.glass)
-                    .position(x: geo.size.width - 30, y: geo.size.height - 30)
+                    // The glass style pads the label, so sit far enough in
+                    // that the rounded corner doesn't clip it.
+                    .position(x: geo.size.width - 48, y: geo.size.height - 48)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
