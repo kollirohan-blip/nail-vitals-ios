@@ -691,6 +691,7 @@ func runRepeatability(_ folders: [String], json: String?) {
 func runAmbiguity(_ folders: [String]) {
     let all = loadCaptures(folders).filter { $0.gated && !$0.name.contains("~") }
     var shoulder = 0, twoDips = 0, n = 0
+    var appRejected: [String] = []
     var gaps: [Double] = []
     for c in all {
         guard let side = c.nailOnPlus, let m1 = c.v1Angle, let q = c.v1Point,
@@ -722,14 +723,26 @@ func runAmbiguity(_ folders: [String]) {
         let isShoulder = gap > 5
         if isShoulder { shoulder += 1 }
         if separate { twoDips += 1 }
-        if isShoulder || separate {
-            print(String(format: "%@ %@  method 1 %.1f at %.2f | deepest %.1f at %.2f | gap %+.1f%@", c.name, c.participant,
-                         m1, m1Level, minAngle, minLevel, gap, separate ? " | two separate dips" : ""))
+        // The app's own check (Detection/CuticleCheck.swift) on the same outline.
+        let app = CuticleCheck.measure(contour: c.contour, tip: c.tip, dip: c.dip, nailOnPlus: side, reading: m1)
+        if app?.passed == false { appRejected.append(c.name) }
+        if isShoulder || separate || app?.passed == false {
+            print(String(format: "%@ %@  method 1 %.1f at %.2f | deepest %.1f at %.2f | gap %+.1f%@ | app check: %@ (gap %.1f%@)", c.name, c.participant,
+                         m1, m1Level, minAngle, minLevel, gap, separate ? " | two separate dips" : "",
+                         app.map { $0.passed ? "passes" : "REJECTS" } ?? "not run", app?.gap ?? .nan,
+                         app?.separateDips == true ? ", two dips" : ""))
         }
     }
     let sorted = gaps.sorted()
     print(String(format: "\n%d photos: method 1 more than 5 deg above the deepest point on %d; two separate dips on %d. Median gap %+.2f deg.",
                  n, shoulder, twoDips, sorted.isEmpty ? .nan : sorted[sorted.count / 2]))
+    let known = ["20261020-164248", "20261020-164315"]
+    let caught = known.filter { appRejected.contains($0) }
+    let others = appRejected.filter { !known.contains($0) }
+    print(String(format: "App check: rejects %d of %d. Rule 1 (both Oct 20 shoulder readings): %d of 2 caught -> %@. Rule 2 (at most 5%% of the other %d): %d rejected (%.1f%%) -> %@.",
+                 appRejected.count, n, caught.count, caught.count == 2 ? "PASS" : "FAIL", n - known.count, others.count,
+                 100 * Double(others.count) / Double(max(1, n - known.count)),
+                 Double(others.count) <= 0.05 * Double(n - known.count) ? "PASS" : "FAIL"))
 }
 
 // MARK: - Diagnose: the bend along the profile

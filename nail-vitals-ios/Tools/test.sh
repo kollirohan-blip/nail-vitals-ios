@@ -14,7 +14,7 @@ DETECTION=($D/DetectedSilhouette.swift $D/AngleAnalyzer.swift $D/HandPoseDetecto
   $D/FingerMaskSegmenter.swift $D/FingerSigns.swift $D/ClubbingAssessment.swift
   $D/OutlineFingerFinder.swift $D/HumanLabel.swift $D/NailColor.swift $D/EdgeSharpness.swift
   $D/BackgroundContrast.swift $D/FingerIdentity.swift $D/ReadingQuality.swift
-  $D/PublishedNorms.swift $D/SchamrothWindow.swift)
+  $D/PublishedNorms.swift $D/SchamrothWindow.swift $D/CuticleCheck.swift)
 fail=0
 
 echo "== angle-harness"

@@ -1,6 +1,6 @@
 // Runs the app's real measurement pipeline (hand pose -> subject-mask outline
 // -> AngleAnalyzer) on photos from disk, on the Mac. From this folder:
-//   swiftc -O ../../NailVitals/NailVitals/NailVitals/Detection/{DetectedSilhouette,AngleAnalyzer,HandPoseDetector,FingerMaskSegmenter,FingerSigns,ClubbingAssessment,OutlineFingerFinder,HumanLabel,NailColor,EdgeSharpness,BackgroundContrast,FingerIdentity,ReadingQuality,PublishedNorms,SchamrothWindow}.swift main.swift Report.swift NailLab.swift EdgeRefiner.swift SchamrothLab.swift -o photo-lab
+//   swiftc -O ../../NailVitals/NailVitals/NailVitals/Detection/{DetectedSilhouette,AngleAnalyzer,HandPoseDetector,FingerMaskSegmenter,FingerSigns,ClubbingAssessment,OutlineFingerFinder,HumanLabel,NailColor,EdgeSharpness,BackgroundContrast,FingerIdentity,ReadingQuality,PublishedNorms,SchamrothWindow,CuticleCheck}.swift main.swift Report.swift NailLab.swift EdgeRefiner.swift SchamrothLab.swift -o photo-lab
 //   ./photo-lab photo.jpg [more.jpg ...] [--out folder] [--truth x,y]
 // --truth is the real cuticle in image pixels (e.g. from a saved capture's
 // manual dot 2); the report then includes how far the automatic marker missed.
@@ -357,6 +357,19 @@ for path in args {
     // there is one, else the nail-side automatic marker).
     var signs: FingerSigns?
     let nailMarker = result?.candidates.first { hand?.isOnNailSide($0.inflectionPoint) == true }
+    // Same as the app: was the reading taken at the bottom of the dip?
+    var cuticleCheck: CuticleCheck?
+    if let silhouette, let h = hand, let marker = nailMarker,
+       let frame = FingerSignsAnalyzer.FingerFrame(tip: h.indexTip.point, dip: h.indexDIP.point),
+       let nailOnPlus = h.isOnNailSide(frame.point(along: 0, across: frame.length)) {
+        cuticleCheck = CuticleCheck.measure(contour: silhouette.contourPoints, tip: h.indexTip.point, dip: h.indexDIP.point,
+                                            nailOnPlus: nailOnPlus, reading: marker.angleDegrees)
+        if let check = cuticleCheck {
+            print(String(format: "  cuticle check: reading %.1f° above the deepest point (%.1f°)%@%@", check.gap, check.deepest,
+                         check.separateDips ? ", two separate dips" : "",
+                         check.passed ? "" : "  -> unclear cuticle fold: the app asks for a retake (no measurement)"))
+        }
+    }
     // Same as the app: no cuticle dip on the nail side -> the cuticle is
     // estimated and the profile angle counts as obliterated (180).
     let shownMarkers = result?.candidates.filter { hand?.isOnNailSide($0.inflectionPoint) != false } ?? []
@@ -511,6 +524,8 @@ for path in args {
             status = "retake (turned)"
         } else if blurry {
             status = "retake (blurry)"
+        } else if cuticleCheck?.passed == false {
+            status = "retake (unclear cuticle)"
         } else if let result, let silhouette, let hand, let marker = nailMarker {
             if noDip {
                 status = estimated == nil ? "needs dots" : "auto (no dip)"

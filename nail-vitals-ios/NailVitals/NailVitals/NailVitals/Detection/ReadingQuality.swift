@@ -27,9 +27,13 @@ nonisolated struct ReadingQuality: Codable, Equatable {
     var jointsFromHandPose: Bool?
     /// Hand pose's lowest index-finger joint confidence.
     var handPoseConfidence: Double?
+    /// CuticleCheck: the reading minus the deepest reading along the nail
+    /// side, and whether there were two separate dips (Nov 27, 2026 on).
+    var cuticleGap: Double?
+    var separateDips: Bool?
 
     nonisolated enum Check: String, CaseIterable {
-        case sharp, contrast, straight, sideOn
+        case sharp, contrast, straight, sideOn, clearCuticle
 
         var label: String {
             switch self {
@@ -37,6 +41,7 @@ nonisolated struct ReadingQuality: Codable, Equatable {
             case .contrast: return "Background contrast"
             case .straight: return "Finger straight"
             case .sideOn: return "Nail side-on"
+            case .clearCuticle: return "Clear cuticle fold"
             }
         }
     }
@@ -54,6 +59,8 @@ nonisolated struct ReadingQuality: Codable, Equatable {
                 && (pipFlexion.map { HandLandmarks.straightPipFlexion.contains($0) } ?? true)
         case .sideOn:
             return knuckleSpread.map { $0 <= HandLandmarks.turnedKnuckleSpread }
+        case .clearCuticle:
+            return cuticleGap.map { $0 <= CuticleCheck.maxGap && separateDips != true }
         }
     }
 }

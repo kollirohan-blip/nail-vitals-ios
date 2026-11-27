@@ -477,6 +477,27 @@ struct CaptureFlowView: View {
                 return
             }
 
+            // The nail angle must come from the bottom of the dip at the
+            // cuticle. A ledge in the skin can make the angle code measure
+            // the dip's shoulder instead (about 20 degrees high on Oct 20,
+            // 2026), so an unclear dip is retaken rather than reported.
+            var cuticle: CuticleCheck?
+            if let hand, let frame = FingerSignsAnalyzer.FingerFrame(tip: hand.indexTip.point, dip: hand.indexDIP.point),
+               let nailOnPlus = hand.isOnNailSide(frame.point(along: 0, across: frame.length)),
+               let marker = result.candidates.first(where: { hand.isOnNailSide($0.inflectionPoint) == true }) {
+                cuticle = CuticleCheck.measure(contour: silhouette.contourPoints, tip: hand.indexTip.point,
+                                               dip: hand.indexDIP.point, nailOnPlus: nailOnPlus, reading: marker.angleDegrees)
+            }
+            if let cuticle, !cuticle.passed {
+                let folder = save(result, failure: "unclear cuticle")
+                DispatchQueue.main.async {
+                    displayImage = image
+                    captureFolder = folder
+                    stage = .failed("The fold where your nail meets the skin wasn't clear in this photo. Hold your finger straight, side-on, and take it again.")
+                }
+                return
+            }
+
             // Which finger is raised, by hand pose's four finger chains: on
             // saved scans it was the index in every one but a switched hand.
             // Not for a model finger (no hand to see).
@@ -492,7 +513,8 @@ struct CaptureFlowView: View {
                 dipFlexion: visionHand?.dipFlexionDegrees, pipFlexion: visionHand?.pipFlexionDegrees,
                 knuckleSpread: visionHand?.knuckleSpread, outline: outlineSource,
                 jointsFromHandPose: hand.map { !$0.fromOutline },
-                handPoseConfidence: visionHand.map { Double($0.minIndexConfidence) })
+                handPoseConfidence: visionHand.map { Double($0.minIndexConfidence) },
+                cuticleGap: cuticle?.gap, separateDips: cuticle?.separateDips)
 
             let folder = save(result, failure: nil)
             DispatchQueue.main.async {

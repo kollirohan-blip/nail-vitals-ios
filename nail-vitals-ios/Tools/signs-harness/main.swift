@@ -457,5 +457,117 @@ check("specDisplayRoundingNeverChangesTheStoredValue") {
         && a.aboveCount == 0 && SignKind.depthRatio.formatted(0.996) == "1.00"
 }
 
+// MARK: - Cuticle check (docs/accuracy/2026-11-27-cuticle-check-criteria.md)
+
+/// A drawn finger pointing up, nail on the right, from a nail-side height
+/// profile (% of the DIP-to-apex reach, every 0.025 of it from 0.30 to
+/// 0.80), smoothed between points; the tip is rounded off above 0.80.
+func drawnFinger(_ heights: [Double], reach: CGFloat = 420) -> (contour: [CGPoint], tip: CGPoint, dip: CGPoint) {
+    let cx: CGFloat = 540, dipY: CGFloat = 1300
+    func y(_ share: Double) -> CGFloat { dipY - CGFloat(share) * reach }
+    func h(_ share: Double) -> CGFloat {
+        if share <= 0.30 { return CGFloat(heights[0] + (0.30 - share) * 2) * reach / 100 }
+        if share >= 0.80 {
+            let t = min(1, (share - 0.80) / 0.20)
+            return CGFloat(heights.last!) * reach / 100 * CGFloat((1 - t * t).squareRoot())
+        }
+        let f = (share - 0.30) / 0.025, i = min(heights.count - 2, Int(f)), w = (1 - cos((f - Double(i)) * .pi)) / 2
+        return CGFloat(heights[i] * (1 - w) + heights[i + 1] * w) * reach / 100
+    }
+    var nail: [CGPoint] = [], pad: [CGPoint] = []
+    for i in 0...560 { let share = -0.4 + Double(i) * 0.0025; nail.append(CGPoint(x: cx + h(share), y: y(share))) }
+    for i in 0...560 {
+        let share = 1.0 - Double(i) * 0.0025, base: CGFloat = 0.17 * reach
+        let r = share >= 0.80 ? base * CGFloat(max(0, 1 - pow((share - 0.80) / 0.20, 2)).squareRoot()) : base
+        pad.append(CGPoint(x: cx - r, y: y(share)))
+    }
+    return (nail + pad, CGPoint(x: cx, y: y(0.93)), CGPoint(x: cx, y: dipY))
+}
+
+/// A drawn finger with a straight nail plate and a straight skin fold
+/// meeting at a known outside angle (as in Tools/angle-harness).
+func straightFinger(_ outside: Double) -> [Double] {
+    // Nail plate flat at 10% from 0.55 up; skin rising toward the knuckle
+    // at the slope that makes the outside angle at the 0.55 cuticle.
+    let slope = tan((180 - outside) * .pi / 180)
+    return (0...20).map { i in
+        let share = 0.30 + Double(i) * 0.025
+        return share >= 0.55 ? 10 : 10 + (0.55 - share) * 100 * slope
+    }
+}
+
+/// The app's reading and the check, on a drawn finger.
+func checkDrawn(_ heights: [Double]) -> (reading: Double?, check: CuticleCheck?) {
+    let f = drawnFinger(heights)
+    let silhouette = DetectedSilhouette(boundingBox: .zero, contourPoints: f.contour, imageSize: CGSize(width: 1080, height: 1920))
+    guard let result = AngleAnalyzer().analyze(silhouette, dipHint: f.dip, tipHint: f.tip),
+          let frame = FingerSignsAnalyzer.FingerFrame(tip: f.tip, dip: f.dip),
+          let marker = result.candidates.first(where: { frame.across($0.inflectionPoint) > 0 }) else { return (nil, nil) }
+    return (marker.angleDegrees, CuticleCheck.measure(contour: f.contour, tip: f.tip, dip: f.dip, nailOnPlus: true,
+                                                      reading: marker.angleDegrees))
+}
+
+// The outline of the Oct 20, 2026 failure, drawn: skin falling steeply
+// into the cuticle with a small step in it, then a gently rising nail.
+let ledgeShape = [16.0, 15.9, 16.1, 16.2, 15.7, 14.2, 14.0, 15.0, 11.8, 10.8, 10.2, 9.8, 10.4, 10.6, 10.8, 10.9, 11.1, 11.3, 11.4, 11.6, 11.2]
+// The same finger with the step smoothed away.
+let smoothShape = [16.0, 15.9, 16.1, 16.0, 15.6, 15.0, 14.2, 13.3, 12.3, 11.3, 10.6, 10.0, 10.4, 10.6, 10.8, 10.9, 11.1, 11.3, 11.4, 11.6, 11.2]
+
+check("cuticleCheckRejectsAFingerShapedLikeTheOct20Failure") {
+    // Rule 4: the angle code reads the shoulder; the check refuses it.
+    let (reading, check) = checkDrawn(ledgeShape)
+    guard let reading, let check else { return false }
+    return reading > 170 && check.deepest < 155 && !check.passed
+}
+check("cuticleCheckPassesTheSameFingerWithoutTheLedge") {
+    let (reading, check) = checkDrawn(smoothShape)
+    guard let reading, let check else { return false }
+    return reading < 160 && check.passed
+}
+check("cuticleCheckPassesNormalDrawnFingers") {
+    // Rule 5: straight nail and skin at 150-175 degrees.
+    [150.0, 160, 170, 175].allSatisfy { angle in
+        let (reading, check) = checkDrawn(straightFinger(angle))
+        guard let reading, let check else { return false }
+        return abs(reading - angle) < 1.5 && check.passed
+    }
+}
+check("cuticleCheckNeverRunsOnReadingsWithNoDip") {
+    // Rule 6: 180 or more keeps the "no dip" path.
+    let f = drawnFinger(smoothShape)
+    return CuticleCheck.measure(contour: f.contour, tip: f.tip, dip: f.dip, nailOnPlus: true, reading: 180) == nil
+        && CuticleCheck.measure(contour: f.contour, tip: f.tip, dip: f.dip, nailOnPlus: true, reading: 199.5) == nil
+}
+check("separateDipsNeedDistanceDepthAndARiseBetween") {
+    func curve(_ points: [(Int, Double)], count: Int = 60, base: Double = 182) -> [Double?] {
+        (0..<count).map { i in points.reduce(base) { v, p in min(v, p.1 + Double(abs(i - p.0)) * 1.5) } }
+    }
+    let one = curve([(30, 165)])
+    let two = curve([(15, 170), (45, 171)])
+    let close = curve([(28, 170), (32, 171)])
+    let shallow = curve([(15, 178), (45, 179)])
+    return !CuticleCheck.hasSeparateDips(one, samplesApart: 10) && CuticleCheck.hasSeparateDips(two, samplesApart: 10)
+        && !CuticleCheck.hasSeparateDips(close, samplesApart: 10) && !CuticleCheck.hasSeparateDips(shallow, samplesApart: 10)
+}
+check("theQualityRecordKeepsTheCuticleCheck") {
+    var q = ReadingQuality()
+    q.cuticleGap = 1.2
+    var bad = q
+    bad.cuticleGap = 6
+    var twoDips = q
+    twoDips.separateDips = true
+    var r = reading(166, 179, 0.84)
+    r.quality = q
+    let row = CheckSummary(readings: [r]).rows.first { $0.id == "clearCuticle" }
+    return q.passed(.clearCuticle) == true && bad.passed(.clearCuticle) == false && twoDips.passed(.clearCuticle) == false
+        && ReadingQuality().passed(.clearCuticle) == nil
+        && row?.detail == "reading at most 1.2° above the deepest point · needs 5° or less"
+}
+check("qualityRecordsSavedBeforeTheCuticleCheckStillLoad") {
+    let old = #"{"sharpness":0.4,"backgroundContrast":31,"dipFlexion":-3,"pipFlexion":0.5,"knuckleSpread":0.12,"outline":"crop"}"#
+    guard let q = try? JSONDecoder().decode(ReadingQuality.self, from: Data(old.utf8)) else { return false }
+    return q.cuticleGap == nil && q.passed(.clearCuticle) == nil && q.passed(.sharp) == true
+}
+
 print(failures == 0 ? "signs-harness: all checks passed" : "signs-harness: \(failures) check(s) FAILED")
 exit(failures == 0 ? 0 : 1)

@@ -1,6 +1,6 @@
 # Nail Vitals measurement spec
 
-**Spec version: 2026-11-26. Method version: 1.**
+**Spec version: 2026-11-27. Method version: 1.**
 
 This is the written definition of every clubbing number the app shows: what is measured, from which points, by which formula, in which units, and against which limit. Every saved result records the spec and method version that made it (`Signs/Provenance.swift`). If the measuring code changes in a way that changes numbers, the method version goes up and this file is updated in the same commit.
 
@@ -27,6 +27,7 @@ A photo that fails a check gives no number; the app asks for another photo.
 | Finger straight | DIP bend between −7.5° and +2.5°; PIP bend between −8° and +9° (positive = toward the palm) | `HandLandmarks.straightDipFlexion`, `straightPipFlexion` |
 | Nail side-on | Knuckle spread ≤ 0.42 (distance between index and little-finger knuckles ÷ finger length) | `HandLandmarks.turnedKnuckleSpread` |
 | Same finger | Each reading matches the sitting's first (same nail side; profile angle and depth ratio not wildly different) | `FingerIdentity` |
+| Clear cuticle fold (from spec 2026-11-27) | For a reading with a dip: at most 5° above the deepest reading along the nail side, and no two separate dips (each below 176°, at least 0.08 of the reach apart, with a 4° rise between) | `CuticleCheck` |
 
 ## 3. The three signs
 
@@ -128,7 +129,7 @@ Re-worked on Nov 16, 2026 from every saved capture that passes the checks in sec
   - **Size of the error:** about 20°.
   - **How often:** 2 of 75 checked photos, both in one sitting (Oct 20). A third photo (Nov 12) has two dips of similar depth.
   - **Effect on the result:** the middle of 3 readings limits the damage, but a sitting where 2 of 3 photos jump would report the shoulder.
-  - **Fix in progress:** a check that recognises the ambiguity and asks for another photo.
+  - **Fixed Nov 27 (spec 2026-11-27):** the "Clear cuticle fold" check in section 2 asks for another photo when the dip is ambiguous. It caught both Oct 20 photos and the Nov 12 two-dip photo, and rejected no other checked photo (`2026-11-27-cuticle-check-criteria.md`).
 - **One phone model** (iPhone 14 Pro) and a small number of people, mostly one, have been tested. Skin tone, age and sex were not recorded for most.
 - **The 2-of-3 rule and the margins are the app's own choices.**
 

@@ -73,6 +73,9 @@ nonisolated struct CheckSummary {
         case .sideOn:
             guard let most = qualities.compactMap(\.knuckleSpread).max() else { return nil }
             return String(format: "most hand turn %.2f · needs %.2f or less", most, HandLandmarks.turnedKnuckleSpread)
+        case .clearCuticle:
+            guard let most = qualities.compactMap(\.cuticleGap).max() else { return nil }
+            return String(format: "reading at most %.1f° above the deepest point · needs %.0f° or less", max(0, most), CuticleCheck.maxGap)
         }
     }
 }
