@@ -683,6 +683,55 @@ func runRepeatability(_ folders: [String], json: String?) {
     }
 }
 
+// MARK: - Ambiguity: did method 1 measure the bottom of the dip?
+
+/// For each capture passing today's checks: the deepest reading along the
+/// nail side (0.12 L stretches, 0.35-0.75 of the reach) against what method
+/// 1 reported, and whether the profile has two separate dips.
+func runAmbiguity(_ folders: [String]) {
+    let all = loadCaptures(folders).filter { $0.gated && !$0.name.contains("~") }
+    var shoulder = 0, twoDips = 0, n = 0
+    var gaps: [Double] = []
+    for c in all {
+        guard let side = c.nailOnPlus, let m1 = c.v1Angle, let q = c.v1Point,
+              let p = DorsalProfile(contour: c.contour, tip: c.tip, dip: c.dip, nailOnPlus: side),
+              let frame = FingerSignsAnalyzer.FingerFrame(tip: c.tip, dip: c.dip) else { continue }
+        let curve = Methods.curve(p, window: 0.12)
+        let values = curve.values
+        guard let lowest = values.indices.filter({ !values[$0].isNaN }).min(by: { values[$0] < values[$1] }) else { continue }
+        n += 1
+        let minAngle = values[lowest]
+        let minLevel = p.levels[curve.k0 + lowest] / p.reach
+        let m1Level = Double(frame.along(q)) / p.reach
+        let gap = m1 - minAngle
+        gaps.append(gap)
+        // Separate dips: local minima at least 0.08 of the reach apart,
+        // each below 176 and with a rise of 4+ degrees between them.
+        var minima: [Int] = []
+        for i in 1..<(values.count - 1) where !values[i].isNaN && values[i] < 176
+            && values[i] <= values[i - 1] && values[i] <= values[i + 1] {
+            if let last = minima.last, Double(i - last) * p.step < 0.08 * p.reach {
+                if values[i] < values[last] { minima[minima.count - 1] = i }
+            } else { minima.append(i) }
+        }
+        var separate = false
+        for a in 0..<minima.count { for b in (a + 1)..<max(a + 1, minima.count) {
+            let peak = values[minima[a]...minima[b]].filter { !$0.isNaN }.max() ?? 0
+            if peak - max(values[minima[a]], values[minima[b]]) >= 4 { separate = true }
+        } }
+        let isShoulder = gap > 5
+        if isShoulder { shoulder += 1 }
+        if separate { twoDips += 1 }
+        if isShoulder || separate {
+            print(String(format: "%@ %@  method 1 %.1f at %.2f | deepest %.1f at %.2f | gap %+.1f%@", c.name, c.participant,
+                         m1, m1Level, minAngle, minLevel, gap, separate ? " | two separate dips" : ""))
+        }
+    }
+    let sorted = gaps.sorted()
+    print(String(format: "\n%d photos: method 1 more than 5 deg above the deepest point on %d; two separate dips on %d. Median gap %+.2f deg.",
+                 n, shoulder, twoDips, sorted.isEmpty ? .nan : sorted[sorted.count / 2]))
+}
+
 // MARK: - Diagnose: the bend along the profile
 
 /// For each capture named, the reading method 1's definition would give if
@@ -723,6 +772,8 @@ case "repeatability":
     var json: String?
     if let i = rest.firstIndex(of: "--json"), i + 1 < rest.count { json = rest[i + 1]; rest.removeSubrange(i...i + 1) }
     runRepeatability(rest, json: json)
+case "ambiguity":
+    runAmbiguity(Array(arguments.dropFirst()))
 case "jitter":
     runJitter(arguments.count > 1 ? arguments[1] : "")
 case "diagnose":

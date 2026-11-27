@@ -84,5 +84,13 @@ In order of expected gain:
 - **Wording:** "How accurate is this?" is now "What we've tested so far"; percentiles are labelled as estimates; the Nail Vitals Index is labelled experimental.
 
 ## 7. Open questions for the team
-- **Depth ratio margin:** widen ±0.03 to about ±0.05, to match how far an assessment really moves? Healthy ratios sit near 0.83, so it would rarely change a healthy result.
+- ~~**Depth ratio margin:** widen ±0.03 to about ±0.05?~~ **Done Nov 26** (team's decision). The re-check with 14 later photos gave ±0.061 across days (10 sittings, one person), so ±0.05 is in line.
 - **Which "±" to quote:** the app shows "± 3°". Re-worked today it is ±3.1° (one person, 7 sittings, today's checks). The deck's ±3.4° used two people. All round to **about ±3°**; quote it that way.
+
+## 8. Nov 26 addendum: cuticle placement can jump
+14 later photos from the phone (Oct 17 – Nov 15) were added as a fresh check (`accuracy-lab ambiguity`).
+- **On 73 of 75 checked photos, method 1 measures the bottom of the dip:** the median gap between its reading and the deepest reading along the nail side is 0.0°.
+- **On 2 photos (both Oct 20, 4:42 PM) it measured the shoulder,** about 20° above the dip (172° against 148–152°). Two other photos from the same sitting read 156–157°, so that sitting jumped by 15°. On one of them the phone read 157.7° and the Mac 171.1°.
+- **Why:** a small ledge in the skin just behind the cuticle (the outline steps about 3 px in one sample) makes the "both stretches straight" rule reject the real dip, so the next-best point on its shoulder wins. Slightly different outlines flip the choice.
+- **What it means:** a rare failure, but a large one, and it inflates the across-days spread (profile ±3.1° → ±4.5° with these photos).
+- **Planned fix:** recognise the ambiguity (a much deeper reading next to the chosen one, or two separate dips) and ask for another photo instead of reporting either number. Rules to write before testing: no accepted reading more than 5° above the deepest point; retakes on at most 5% of good photos.

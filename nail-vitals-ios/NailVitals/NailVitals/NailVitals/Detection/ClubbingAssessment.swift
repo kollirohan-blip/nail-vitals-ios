@@ -60,13 +60,15 @@ nonisolated enum SignKind: CaseIterable {
         }
     }
 
-    /// About how much one photo reading of the same finger moves with pose
-    /// and outline noise (repeat photos: within-person SD about 1.5-4 deg
-    /// on the profile angle, 0.02-0.03 on the ratio).
+    /// About how far an assessment of the same finger moves between days
+    /// (95% range of sitting middles). Angles: about 3 deg. Depth ratio:
+    /// 0.05 since Nov 26, 2026 (was 0.03): repeat sittings measured
+    /// +/-0.055 (Oct-Nov, 7 sittings) and +/-0.061 with the later photos
+    /// (10 sittings), one person; docs/accuracy/measurement-spec.md.
     var margin: Double {
         switch self {
         case .lovibond, .hyponychial: return 3
-        case .depthRatio: return 0.03
+        case .depthRatio: return 0.05
         }
     }
 
@@ -98,7 +100,10 @@ nonisolated enum SignKind: CaseIterable {
     }
 
     func status(of value: Double) -> SignStatus {
-        if abs(value - threshold) <= margin { return .nearThreshold }
+        // The band includes its edges; the tiny tolerance keeps a value
+        // shown as exactly 0.95 or 1.05 inside it despite rounding in
+        // binary arithmetic (1.05 - 1.0 is a hair over 0.05).
+        if abs(value - threshold) <= margin + 1e-9 { return .nearThreshold }
         return value > threshold ? .above : .typical
     }
 }
@@ -152,7 +157,7 @@ nonisolated struct ClubbingAssessment {
 
         aboveCount = values.filter { $0.value > $0.key.threshold }.count
         nearCount = values.filter { $0.key.status(of: $0.value) == .nearThreshold }.count
-        let nearOrAbove = values.filter { $0.value >= $0.key.threshold - $0.key.margin }.count
+        let nearOrAbove = values.filter { $0.value >= $0.key.threshold - $0.key.margin - 1e-9 }.count
         if aboveCount >= 2 {
             verdict = .worthDiscussing
         } else if aboveCount == 1 || nearOrAbove >= 2 {

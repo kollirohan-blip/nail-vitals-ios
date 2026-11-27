@@ -1,6 +1,6 @@
 # Nail Vitals measurement spec
 
-**Spec version: 2026-11-16. Method version: 1.**
+**Spec version: 2026-11-26. Method version: 1.**
 
 This is the written definition of every clubbing number the app shows: what is measured, from which points, by which formula, in which units, and against which limit. Every saved result records the spec and method version that made it (`Signs/Provenance.swift`). If the measuring code changes in a way that changes numbers, the method version goes up and this file is updated in the same commit.
 
@@ -76,12 +76,14 @@ A photo that fails a check gives no number; the app asks for another photo.
 
 - **These are reference limits, not diagnostic criteria.** They describe people without clubbing; they don't say that someone above them has a disease.
 - **They were set by measuring fingers directly** (casts, silhouettes, calipers). Whether they carry over exactly to a phone photo's outline is an assumption the app's own testing has to check, and has not yet checked on clubbed fingers.
-- **"Measure again" margin:** ±3° on the angles, ±0.03 on the ratio. This is the app's own choice (roughly how far one assessment moves on a repeat, see section 7), not a published number.
+- **"Measure again" margin:** ±3° on the angles, ±0.05 on the ratio. This is the app's own choice, set to roughly how far one assessment moves between days (section 7). It is not a published number.
+  - **Ratio margin changed on Nov 26, 2026 (spec 2026-11-26):** it was ±0.03, about half of the measured ±0.055–0.061.
+  - The app works out a saved result's verdict again from its readings each time it's shown, so older results are now judged with ±0.05. None of the saved results had a ratio between 0.95 and 0.97, or between 1.03 and 1.05, so none changed.
 
 ## 6. The result
 With each sign's value from section 4:
 - **Above:** value > limit. A value exactly at the limit is not above.
-- **Near:** value within the margin of the limit, either side.
+- **Near:** value within the margin of the limit, either side, edges included.
 
 | Result | Rule |
 |---|---|
@@ -95,6 +97,10 @@ With each sign's value from section 4:
 
 ## 7. How steady the numbers are (from our own captures)
 Re-worked on Nov 16, 2026 from every saved capture that passes the checks in section 2 (61 photos, 23 sittings; `Tools/accuracy-lab repeatability`).
+
+**Nov 26 re-check with 14 later photos** (Oct 17 – Nov 15, same person; 75 photos, 10 across-days sittings in all):
+- **Depth ratio across days:** ±0.061 (it was ±0.055). This supports the ±0.05 margin.
+- **Profile angle across days:** ±4.5° (it was ±3.1°). This rise comes from the cuticle-placement problem in section 9, not from the finger.
 
 | Sign | One photo vs its sitting's average (SD) | One assessment vs that person's average across days (SD) | 95% range for an assessment |
 |---|---|---|---|
@@ -118,6 +124,11 @@ Re-worked on Nov 16, 2026 from every saved capture that passes the checks in sec
 - **The cuticle is taken as the deepest point of the dip in the outline,** which may not be exactly where a person would mark it. Hand labels placed as three dots read about 3° higher than the app; measured the app's way (fitted lines between the same dots) the gap is about 1.6° on 4 photos, which is within chance.
 - **A photo is a flat view of a round finger.** Turning the hand, tilting the fingertip toward the camera or bending the finger changes the outline. The checks in section 2 limit this but don't remove it; it is the main source of spread between repeat photos.
 - **The joints come from hand pose,** whose DIP joint moves by a few percent between photos. Window lengths (0.12 L) move with it.
+- **Cuticle placement can jump (found Nov 26).** When the skin just behind the cuticle has a small ledge, the "straight stretches" rule can reject the real dip and measure its shoulder instead.
+  - **Size of the error:** about 20°.
+  - **How often:** 2 of 75 checked photos, both in one sitting (Oct 20). A third photo (Nov 12) has two dips of similar depth.
+  - **Effect on the result:** the middle of 3 readings limits the damage, but a sitting where 2 of 3 photos jump would report the shoulder.
+  - **Fix in progress:** a check that recognises the ambiguity and asks for another photo.
 - **One phone model** (iPhone 14 Pro) and a small number of people, mostly one, have been tested. Skin tone, age and sex were not recorded for most.
 - **The 2-of-3 rule and the margins are the app's own choices.**
 

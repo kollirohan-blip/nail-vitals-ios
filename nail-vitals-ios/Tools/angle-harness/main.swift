@@ -293,7 +293,8 @@ for scale in [CGFloat(1), 2] {
 print(String(format: "worst: hyponychial %.1f deg, depth ratio %.3f", worstHypo, worstRatio))
 
 // MARK: - Combined result (ClubbingAssessment)
-print("\nCOMBINED RESULT (cut-offs 176° / 192° / 1.0, ±3° / ±0.03 counts as close)")
+print(String(format: "\nCOMBINED RESULT (cut-offs 176° / 192° / 1.0, ±%.0f° / ±%.2f counts as close)",
+             SignKind.lovibond.margin, SignKind.depthRatio.margin))
 func verdict(_ readings: [(Double?, Double?, Double?)]) -> ClubbingAssessment.Verdict {
     ClubbingAssessment(readings: readings.map { FingerSigns(lovibond: $0.0, hyponychial: $0.1, depthRatio: $0.2) }).verdict
 }

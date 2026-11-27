@@ -33,7 +33,7 @@ nonisolated struct Provenance: Codable, Equatable {
 
     /// The written spec this build follows. Change it together with
     /// docs/accuracy/measurement-spec.md.
-    static let specVersion = "2026-11-16"
+    static let specVersion = "2026-11-26"
 
     /// What this build would record for a result measured now.
     static func current(app: String? = nil) -> Provenance {

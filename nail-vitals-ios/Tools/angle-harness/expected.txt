@@ -167,7 +167,7 @@ scale  true-hypo  mean   worst-err   true-ratio  mean    worst-err
   2x      200     200.0     1.7  (20/20)   0.90     0.895   0.021  (20/20)
 worst: hyponychial 3.5 deg, depth ratio 0.025
 
-COMBINED RESULT (cut-offs 176° / 192° / 1.0, ±3° / ±0.03 counts as close)
+COMBINED RESULT (cut-offs 176° / 192° / 1.0, ±3° / ±0.05 counts as close)
 ok   healthy: Typical range
 ok   clubbed, all three: Worth discussing with a doctor
 ok   two of three: Worth discussing with a doctor

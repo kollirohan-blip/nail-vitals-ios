@@ -207,10 +207,11 @@ check("biggerValueNeverSitsFurtherLeft") {
     }
 }
 check("closeToLimitZoneMatchesTheVerdictMargins") {
-    // 176 +/- 3 degrees on 150...200; the same margin ClubbingAssessment uses.
+    // 176 +/- 3 degrees on 150...200, and 1.0 +/- 0.05 on 0.70...1.20; the
+    // same margins ClubbingAssessment uses.
     let s = RangeScale(.lovibond)
     return close(s.nearStartFraction, 0.46) && close(s.nearEndFraction, 0.58)
-        && close(RangeScale(.depthRatio).nearStartFraction, 0.54)
+        && close(RangeScale(.depthRatio).nearStartFraction, 0.50) && close(RangeScale(.depthRatio).nearEndFraction, 0.70)
 }
 
 // MARK: - Reminders
@@ -333,7 +334,7 @@ check("provenanceRecordsTheLimitsAndMarginsInForce") {
     let p = Provenance.current(app: "2.0 (1)")
     return p.method == CheckupReport.clubbingAnalyzerVersion && p.spec == Provenance.specVersion
         && p.limits == ["profile": 176, "hyponychial": 192, "depthRatio": 1.0]
-        && p.margins == ["profile": 3, "hyponychial": 3, "depthRatio": 0.03]
+        && p.margins == ["profile": 3, "hyponychial": 3, "depthRatio": 0.05]
         && p.limitsSource == "JAMA 2001" && p.app == "2.0 (1)"
 }
 check("newResultsAreSavedWithTheirProvenance") {
@@ -373,7 +374,8 @@ check("specTheMeasureAgainBandIsThreeDegreesEitherSide") {
     SignKind.lovibond.status(of: 172.9) == .typical && SignKind.lovibond.status(of: 173) == .nearThreshold
         && SignKind.lovibond.status(of: 179) == .nearThreshold && SignKind.lovibond.status(of: 179.1) == .above
         && SignKind.hyponychial.status(of: 188.9) == .typical && SignKind.hyponychial.status(of: 195.1) == .above
-        && SignKind.depthRatio.status(of: 0.969) == .typical && SignKind.depthRatio.status(of: 1.031) == .above
+        && SignKind.depthRatio.status(of: 0.949) == .typical && SignKind.depthRatio.status(of: 0.95) == .nearThreshold
+        && SignKind.depthRatio.status(of: 1.05) == .nearThreshold && SignKind.depthRatio.status(of: 1.051) == .above
 }
 check("specOneSignPastItsLimitIsMeasureAgainNotAFlag") {
     ClubbingAssessment(readings: [reading(181, 180, 0.85)]).verdict == .measureAgain
@@ -381,6 +383,16 @@ check("specOneSignPastItsLimitIsMeasureAgainNotAFlag") {
 check("specTwoSignsPastTheirLimitsAreWorthDiscussing") {
     ClubbingAssessment(readings: [reading(181, 196, 0.85)]).verdict == .worthDiscussing
         && ClubbingAssessment(readings: [reading(166, 196, 1.05)]).verdict == .worthDiscussing
+}
+check("specTheWiderRatioMarginLeavesHealthyRatiosAlone") {
+    // The highest healthy ratio in our photos is 0.89; healthy fingers
+    // average about 0.83. Neither comes near the 0.95 start of the band.
+    SignKind.depthRatio.status(of: 0.89) == .typical
+        && ClubbingAssessment(readings: [reading(174, 180, 0.89)]).verdict == .typical
+}
+check("specARatioJustOverTheLimitStillCountsAsAbove") {
+    // The band only decides "close"; 1.02 is still past the limit for 2 of 3.
+    ClubbingAssessment(readings: [reading(181, 180, 1.02)]).verdict == .worthDiscussing
 }
 check("specOneSignNearItsLimitAloneIsTypical") {
     ClubbingAssessment(readings: [reading(174, 180, 0.85)]).verdict == .typical
