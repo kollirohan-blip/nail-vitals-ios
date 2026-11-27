@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="-apple-system, Helvetica, Arial" font-size="11">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<line x1="56.0" x2="620.0" y1="256.0" y2="256.0" stroke="#e5e5ea"/><text x="50.0" y="260.0" text-anchor="end" fill="#636366">150°</text>
+<line x1="56.0" x2="620.0" y1="220.3076923076923" y2="220.3076923076923" stroke="#e5e5ea"/><text x="50.0" y="224.3076923076923" text-anchor="end" fill="#636366">160°</text>
+<line x1="56.0" x2="620.0" y1="184.6153846153846" y2="184.6153846153846" stroke="#e5e5ea"/><text x="50.0" y="188.6153846153846" text-anchor="end" fill="#636366">170°</text>
+<line x1="56.0" x2="620.0" y1="148.9230769230769" y2="148.9230769230769" stroke="#e5e5ea"/><text x="50.0" y="152.9230769230769" text-anchor="end" fill="#636366">180°</text>
+<line x1="56.0" x2="620.0" y1="113.23076923076924" y2="113.23076923076924" stroke="#e5e5ea"/><text x="50.0" y="117.23076923076924" text-anchor="end" fill="#636366">190°</text>
+<line x1="56.0" x2="620.0" y1="77.53846153846155" y2="77.53846153846155" stroke="#e5e5ea"/><text x="50.0" y="81.53846153846155" text-anchor="end" fill="#636366">200°</text>
+<line x1="56.0" x2="620.0" y1="41.84615384615385" y2="41.84615384615385" stroke="#e5e5ea"/><text x="50.0" y="45.84615384615385" text-anchor="end" fill="#636366">210°</text>
+<line x1="56.0" x2="620.0" y1="163.2" y2="163.2" stroke="#636366" stroke-dasharray="4 3"/><text x="620.0" y="159.2" text-anchor="end" fill="#636366">nail angle limit 176°</text>
+<line x1="56.0" x2="620.0" y1="106.0923076923077" y2="106.0923076923077" stroke="#636366" stroke-dasharray="4 3"/><text x="620.0" y="102.0923076923077" text-anchor="end" fill="#636366">fingertip angle limit 192°</text>
+<polyline points="56.0,194.81343799728194 112.4,186.9828472477 168.8,178.6649345233896 225.2,170.63918766960404 281.6,162.65545673044352 338.0,154.70007089604186 394.4,148.9230769230769 450.79999999999995,148.9230769230769 507.20000000000005,148.9230769230769 563.6,148.9230769230769 620.0,148.9230769230769" fill="none" stroke="#0D6E84" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="56.0,196.3951999028378 112.4,187.42978919784764 168.8,180.0799474751477 225.2,171.67189345420562 281.6,157.88659534879176 338.0,149.16671466448318 394.4,148.9230769230769 450.79999999999995,148.9230769230769 507.20000000000005,148.9230769230769 563.6,148.9230769230769 620.0,148.9230769230769" fill="none" stroke="#0D6E84" stroke-width="2"/>
+<polyline points="56.0,154.76711512789498 112.4,145.8974771023399 168.8,138.77648688422403 225.2,130.2908352838666 281.6,123.09380645962588 338.0,115.0218180075218 394.4,108.31322534784435 450.79999999999995,100.07227523664108 507.20000000000005,93.17986113796618 563.6,86.32347502673774 620.0,78.81002627320686" fill="none" stroke="#5856D6" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="56.0,153.8357879270018 112.4,145.442019400918 168.8,138.50762935549542 225.2,130.1527747986567 281.6,119.99683718288465 338.0,107.54599651858253 394.4,101.02396604652915 450.79999999999995,92.6644064893868 507.20000000000005,87.46977892545812 563.6,81.13236766959007 620.0,73.5527861038222" fill="none" stroke="#5856D6" stroke-width="2"/>
+<circle cx="56.0" cy="272.0" r="5" fill="#087A4B"/>
+<text x="56.0" y="296.0" text-anchor="middle" fill="#636366">0.0</text>
+<circle cx="112.4" cy="272.0" r="5" fill="#087A4B"/>
+<text x="112.4" y="296.0" text-anchor="middle" fill="#636366">0.1</text>
+<circle cx="168.8" cy="272.0" r="5" fill="#087A4B"/>
+<text x="168.8" y="296.0" text-anchor="middle" fill="#636366">0.2</text>
+<circle cx="225.2" cy="272.0" r="5" fill="#087A4B"/>
+<text x="225.2" y="296.0" text-anchor="middle" fill="#636366">0.3</text>
+<circle cx="281.6" cy="272.0" r="5" fill="#945500"/>
+<text x="281.6" y="296.0" text-anchor="middle" fill="#636366">0.4</text>
+<circle cx="338.0" cy="272.0" r="5" fill="#B93C0B"/>
+<text x="338.0" y="296.0" text-anchor="middle" fill="#636366">0.5</text>
+<circle cx="394.4" cy="272.0" r="5" fill="#B93C0B"/>
+<text x="394.4" y="296.0" text-anchor="middle" fill="#636366">0.6</text>
+<circle cx="450.79999999999995" cy="272.0" r="5" fill="#B93C0B"/>
+<text x="450.79999999999995" y="296.0" text-anchor="middle" fill="#636366">0.7</text>
+<circle cx="507.20000000000005" cy="272.0" r="5" fill="#B93C0B"/>
+<text x="507.20000000000005" y="296.0" text-anchor="middle" fill="#636366">0.8</text>
+<circle cx="563.6" cy="272.0" r="5" fill="#B93C0B"/>
+<text x="563.6" y="296.0" text-anchor="middle" fill="#636366">0.9</text>
+<circle cx="620.0" cy="272.0" r="5" fill="#B93C0B"/>
+<text x="620.0" y="296.0" text-anchor="middle" fill="#636366">1.0</text>
+<text x="56.0" y="14" fill="#000">Teal: nail angle. Indigo: fingertip angle. Dashed: designed. Solid: measured by the app.</text>
+<text x="56.0" y="258.0" fill="#636366">Most common result: green typical, amber measure again, orange worth discussing</text>
+</svg>
