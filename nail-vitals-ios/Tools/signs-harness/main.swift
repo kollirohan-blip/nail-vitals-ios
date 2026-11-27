@@ -569,5 +569,74 @@ check("qualityRecordsSavedBeforeTheCuticleCheckStillLoad") {
     return q.cuticleGap == nil && q.passed(.clearCuticle) == nil && q.passed(.sharp) == true
 }
 
+// MARK: - Summary: time ranges, highlights, the sign catalog
+
+func assessment(_ date: Date, _ profile: Double, method: Int? = nil, quality: ReadingQuality? = nil) -> ScanSession {
+    var r = reading(profile, 179, 0.84)
+    r.quality = quality
+    var s = ScanSession(date: date, hand: "right", readings: [StoredReading(r), StoredReading(r), StoredReading(r)])
+    if let method { s.provenance = Provenance(method: method, spec: "x", limits: [:], margins: [:], limitsSource: "x", aggregation: "x") }
+    return s
+}
+
+check("timeRangesKeepOnlyTheirSpan") {
+    let sessions = [assessment(day("2025-12-01"), 166), assessment(day("2026-06-01"), 167),
+                    assessment(day("2026-10-20"), 168), assessment(day("2026-11-10"), 169)]
+    // "Today" is Nov 12: the last month starts Oct 12, six months May 12.
+    return TrendRange.month.filter(sessions, now: now, calendar: utc).count == 2
+        && TrendRange.sixMonths.filter(sessions, now: now, calendar: utc).count == 3
+        && TrendRange.year.filter(sessions, now: now, calendar: utc).count == 4
+        && TrendRange.allCases.map(\.label) == ["1M", "6M", "1Y"]
+}
+check("aTrendNeedsThreeAssessments") {
+    SummaryHighlights.trend(.lovibond, sessions: [assessment(day("2026-11-01"), 166), assessment(day("2026-11-08"), 167)]) == nil
+}
+check("aSmallChangeIsInLineWithTheUsualRange") {
+    let t = SummaryHighlights.trend(.lovibond, sessions: [assessment(day("2026-10-01"), 166), assessment(day("2026-10-15"), 168),
+                                                          assessment(day("2026-11-01"), 168.5)])
+    return t?.sentence == "Your nail angle is in line with your usual range." && t?.average == 167 && t?.earlier == 2
+}
+check("aBigChangeAsksForAnotherAssessmentNotADiagnosis") {
+    let up = SummaryHighlights.trend(.lovibond, sessions: [assessment(day("2026-10-01"), 166), assessment(day("2026-10-15"), 167),
+                                                           assessment(day("2026-11-01"), 173)])
+    let down = SummaryHighlights.trend(.lovibond, sessions: [assessment(day("2026-10-01"), 168), assessment(day("2026-10-15"), 169),
+                                                             assessment(day("2026-11-01"), 162)])
+    return up?.sentence == "Your latest nail angle is higher than your usual range. Assess again with your finger held straight to check it."
+        && down?.sentence.hasPrefix("Your latest nail angle is lower") == true
+        && !(up?.sentence.contains("worse") ?? true) && !(up?.sentence.contains("better") ?? true)
+}
+check("aTrendNeverMixesMethodVersions") {
+    // Two earlier results by an older method don't count toward the average.
+    SummaryHighlights.trend(.lovibond, sessions: [assessment(day("2026-10-01"), 166, method: 0), assessment(day("2026-10-15"), 167, method: 0),
+                                                  assessment(day("2026-11-01"), 168)]) == nil
+}
+check("checksHighlightSaysAllPassedOrNamesTheFix") {
+    let good = ReadingQuality(sharpness: 0.5, backgroundContrast: 30, dipFlexion: -3, pipFlexion: 0, knuckleSpread: 0.1)
+    var blurry = good
+    blurry.sharpness = 0.1
+    let all = SummaryHighlights.checks([assessment(day("2026-11-01"), 166, quality: good), assessment(day("2026-11-08"), 167, quality: good)])
+    let one = SummaryHighlights.checks([assessment(day("2026-11-01"), 166, quality: good), assessment(day("2026-11-08"), 167, quality: blurry)])
+    return all == SummaryHighlights.Checks(sentence: "All checks passed in your last 2 assessments.", allPassed: true)
+        && one?.allPassed == false && one?.sentence == "Sharp photo didn't pass on 3 of your recent photos. Hold the phone a little farther from your finger and keep still."
+        && SummaryHighlights.checks([assessment(day("2026-11-01"), 166)]) == nil
+}
+check("nextAssessmentNamesTheReminderOrInvitesOne") {
+    SummaryHighlights.nextAssessment(reminder: day("2026-12-10"), calendar: utc) == "Your next assessment reminder is on Thu, Dec 10."
+        && SummaryHighlights.nextAssessment(reminder: nil).hasPrefix("Assessing every few weeks")
+}
+check("everySignHasASymbolSummaryAndAbout") {
+    NailSign.allCases.allSatisfy { !$0.symbol.isEmpty && !$0.summary.isEmpty && $0.about.count > 80 && !$0.statusDetail.isEmpty }
+}
+check("onlySwitchedOnSignsSayMeasured") {
+    NailSign.clubbing.status == .measured && NailSign.pallor.status == .inTesting && NailSign.schamroth.status == .beta
+        && NailSign.allCases.filter { $0.status == .measured }.count == SignAvailability.enabled.count
+}
+check("signTextAvoidsDiagnosisAndFirsts") {
+    NailSign.allCases.allSatisfy { s in
+        let t = (s.about + s.summary + s.statusDetail).lowercased()
+        return !t.contains("diagnos") && !t.contains("first") && !t.contains("you have")
+    }
+}
+
 print(failures == 0 ? "signs-harness: all checks passed" : "signs-harness: \(failures) check(s) FAILED")
 exit(failures == 0 ? 0 : 1)

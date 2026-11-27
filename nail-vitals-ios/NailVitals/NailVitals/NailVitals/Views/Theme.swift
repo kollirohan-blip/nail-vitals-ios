@@ -13,14 +13,17 @@
 //  neutral and flat -- white cards on light gray, or dark gray cards on
 //  black -- and uses color only for result states.
 //
-//  Three looks, picked on Home (AppAppearance): Automatic (follows the
-//  phone, the default), White and Dark. Every state color keeps text at
-//  4.5:1 or better on the background, on a card and on its own tinted
-//  pill, in both schemes (checked Nov 14: light 4.55 to 5.99, dark 4.82
-//  to 6.66). One accent (deep teal) marks what can be tapped; red appears
-//  only on destructive actions. Dark is a very dark gray, not pure black: pure black behind
-//  white text gives some people glare halos. The camera screen is always
-//  dark, so it always gets the bright shades.
+//  Three looks, picked in Settings (AppAppearance): Automatic (follows the
+//  phone, the default), White and Dark. Dark is pure black with Apple's
+//  grouped-card gray (#1C1C1E), as in the Health app (Rohan, Nov 26); text
+//  is off-white rather than pure white, which is what keeps glare down.
+//  Every state, category and text color keeps 4.5:1 or better on the
+//  background, on a card and (states) on its own tinted pill, in both
+//  looks: Tools/contrast/check.py. One accent (deep teal) marks what can
+//  be tapped; red appears only on destructive actions. Category colors
+//  label the groups of signs (shape, color, circulation) and are never
+//  used for a result. The camera screen is always dark, so it always gets
+//  the bright shades.
 //
 
 import SwiftUI
@@ -54,9 +57,22 @@ enum Theme {
     /// Supporting text.
     static let secondaryText = shade(dark: 0xAEAEB2, classic: 0x636366)
     /// The page behind the cards.
-    static let background = shade(dark: 0x121214, classic: 0xF2F2F7)
+    static let background = shade(dark: 0x000000, classic: 0xF2F2F7)
     /// Cards and tiles.
-    static let card = shade(dark: 0x1F1F23, classic: 0xFFFFFF)
+    static let card = shade(dark: 0x1C1C1E, classic: 0xFFFFFF)
+
+    /// Labels and icons for the groups of signs, like the Health app's
+    /// category colors. Never a result: results keep their state colors.
+    static let colourSigns = shade(dark: 0x8E8CF8, classic: 0x5856D6)
+    static let circulation = shade(dark: 0xFF6B8E, classic: 0xC2185B)
+
+    static func category(_ group: SignGroup) -> Color {
+        switch group {
+        case .shape, .extra: return accent
+        case .colour: return colourSigns
+        case .circulation: return circulation
+        }
+    }
 
     static func color(for state: CaptureState) -> Color {
         switch state {
