@@ -128,7 +128,7 @@ private func runAxisProfiles(_ path: String, axes: [(CGPoint, CGPoint)], outDir:
     print("== \(name) (hand-placed nail lines)")
     for (n, (start, end)) in axes.enumerated() {
         let samples = NailColorAnalyzer.nailProfile(rgba, from: start, to: end)
-        let pattern = NailColorAnalyzer.pattern(samples)
+        let pattern = NailColorAnalyzer.readNail(rgba, from: start, to: end)
         var line = String(format: "  nail %d (%.0f px): %@", n + 1, hypot(end.x - start.x, end.y - start.y), "\(pattern.kind)")
         if let share = pattern.bandShare { line += String(format: "  band %.0f%% of the nail", share * 100) }
         if let pale = pattern.paleRedness, let band = pattern.bandRedness { line += String(format: "  redness %.1f -> %.1f", pale, band) }

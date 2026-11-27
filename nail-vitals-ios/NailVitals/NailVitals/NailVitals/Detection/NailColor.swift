@@ -128,6 +128,8 @@ nonisolated enum NailColorAnalyzer {
             case paleWithBand
             /// Color changes, but not as one pale part then one band.
             case unclear
+            /// The placed line is too short to read: no verdict.
+            case tooShort
         }
         let kind: Kind
         /// The band's share of the nail, from the cuticle to where the pink ends.
@@ -151,6 +153,22 @@ nonisolated enum NailColorAnalyzer {
     /// half (half-and-half-like). The app's own dividing line for wording,
     /// not a published cut-off.
     static let narrowBandShare = 0.35
+
+    /// Shortest line, in image pixels, that gets a reading. nailProfile takes
+    /// 40 steps, so a shorter line has less than one pixel per step and
+    /// re-reads the same few pixels. Seen on device (Nov 27): two taps that
+    /// landed almost together covered only the bottom of a nail, and that
+    /// sliver read as "even color", a verdict about a band it never looked at.
+    static let minimumLinePixels = 40.0
+
+    /// One nail's reading from a line placed on it, or `.tooShort` when the
+    /// line is too short to say anything about the band at the tip.
+    static func readNail(_ image: RGBAImage, from start: CGPoint, to end: CGPoint) -> NailPattern {
+        guard Double(hypot(end.x - start.x, end.y - start.y)) >= minimumLinePixels else {
+            return NailPattern(kind: .tooShort)
+        }
+        return pattern(nailProfile(image, from: start, to: end))
+    }
 
     /// Fits "pale, then a redder band" to the nail's redness (a*): the split
     /// that best divides it into two levels. The white free edge past the

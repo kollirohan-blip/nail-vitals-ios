@@ -57,5 +57,5 @@ Nov 27, 2026. Rules written beforehand: `2026-11-28-clubbing-ladder-criteria.md`
 - **The fingertip angle reads 1–2° high on the clubbed shapes,** inside the ±3° margin.
 
 ## Still to do
-- **The 3D prints scanned on the phone:** first scans done Nov 27, see `2026-11-27-printed-sleeves.md`. The clubbed sleeve was flagged on all 3 photos. The healthy sleeve read "no dip" because hand pose placed the knuckle too close to the tip under the sleeve; with the knuckle at the crease it reads typical.
+- **The 3D prints scanned on the phone:** first scans done Nov 27, see `2026-11-27-printed-sleeves.md`. The clubbed sleeve was flagged on all 3 photos. The healthy sleeve read "no dip" because hand pose placed the knuckle too close to the tip under the sleeve; with the knuckle at the crease it reads typical. The prints aren't close enough to real fingers to tune the app on, so nothing was changed for them.
 - **Real clubbed fingers in the app's pose.** This is the only way to measure detection in people.

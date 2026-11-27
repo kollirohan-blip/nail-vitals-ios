@@ -638,5 +638,32 @@ check("signTextAvoidsDiagnosisAndFirsts") {
     }
 }
 
+// MARK: - Nail appearance: a line too short to read gets no verdict
+
+/// A 200 x 200 test nail: pale (whitish pink) from the bottom up to row
+/// `bandFrom`, a redder band above it. The nail runs bottom (base) to top.
+func testNail(bandFrom: Int) -> RGBAImage {
+    let size = 200
+    let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4,
+                        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    // CGContext's origin is bottom-left: y < size - bandFrom is the pale part.
+    ctx.setFillColor(red: 0.93, green: 0.86, blue: 0.84, alpha: 1)
+    ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+    ctx.setFillColor(red: 0.85, green: 0.55, blue: 0.58, alpha: 1)
+    ctx.fill(CGRect(x: 0, y: size - bandFrom, width: size, height: bandFrom))
+    return RGBAImage(ctx.makeImage()!)!
+}
+check("nailLineTooShortGetsNoVerdict") {
+    // The device case: two taps almost together near the base.
+    let nail = testNail(bandFrom: 60)
+    return NailColorAnalyzer.readNail(nail, from: CGPoint(x: 100, y: 180), to: CGPoint(x: 100, y: 164)).kind == .tooShort
+}
+check("nailLineLongEnoughIsRead") {
+    let nail = testNail(bandFrom: 60)
+    let even = NailColorAnalyzer.readNail(nail, from: CGPoint(x: 100, y: 190), to: CGPoint(x: 100, y: 130)).kind
+    let banded = NailColorAnalyzer.readNail(nail, from: CGPoint(x: 100, y: 180), to: CGPoint(x: 100, y: 40))
+    return even == .even && banded.kind == .paleWithBand && abs((banded.bandShare ?? 0) - 20.0 / 140) < 0.06
+}
+
 print(failures == 0 ? "signs-harness: all checks passed" : "signs-harness: \(failures) check(s) FAILED")
 exit(failures == 0 ? 0 : 1)

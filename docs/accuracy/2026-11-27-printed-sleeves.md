@@ -55,12 +55,11 @@ Designed values come from SPEC.md: healthy 167.2° / 178.4° / 0.83; clubbed no 
 - **On Rohan's bare finger today,** the cuticle sat at about 0.5 of the fingertip-to-knuckle distance, well inside the band.
 - **Across the earlier captures,** a few real readings sat at about 0.6. That is an approximate measure, because the app's exact fingertip point isn't saved. The band's end is closer to real cuticles than it looked, so it deserves a proper check.
 
-## Fix options (not done yet; each needs written pass/fail rules first)
-1. **Look a little further only when nothing is found.** If the 0.25–0.65 search finds no dip, search out to about 0.8 before saying "no dip".
-   - Readings that have a dip today can't change.
-   - **Risk:** on a real clubbed finger, the stretch just above the knuckle might pass for a dip and hide the flag. Real clubbed photos in the app's pose would be needed to rule that out; the ladder and the clubbed sleeve only partly can.
-2. **Check hand pose's knuckle against the outline,** and move it when the two disagree by more than a few millimetres.
-3. **Leave the app as it is,** and scan the healthy sleeve with "Place the points myself" for the demo.
+## Decision: no app change because of the sleeves (Rohan, Nov 27)
+- **The prints aren't close enough to a real finger** to tune the app on. They have no skin texture, no crease and no real nail, they're hollow plastic over a finger, and hand pose can't see the knuckle under them. Changing how real fingers are measured to suit a sleeve could make real readings worse.
+- **What the sleeves can say:** with the knuckle in the right place, the app's maths reads both designed shapes correctly. Hand pose on a covered finger is a sleeve problem, not evidence about real fingers either way.
+- **Wording:** "printed shapes of known geometry, scanned on the phone: a check of the measuring maths, not a test on people." If the sleeves are shown, both results are reported, including the healthy sleeve's miss and its cause.
+- **The search band near real cuticles** (see above) is a separate question. Only real-finger photos can answer it.
 
 ## Other things this session showed
 - **Background:** the beige sleeve on the wooden table and on the off-white wall was refused twice for low contrast. A plain white or dark background works better for the sleeves.

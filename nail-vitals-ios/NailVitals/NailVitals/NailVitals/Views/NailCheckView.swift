@@ -338,22 +338,38 @@ struct NailCheckView: View {
             return ("Even color", "No band at the tip.")
         case .unclear:
             return ("Unclear", "The color changes unevenly. Check the dots, or retake in even light.")
+        case .tooShort:
+            return ("Too short to read", "The dots cover only part of the nail. Pinch to zoom, then drag the pink dot to where the pink ends.")
         }
     }
 
     private var summary: some View {
         let flagged = nails.filter { $0.pattern.kind == .paleWithBand }.count
+        // Only nails that got a reading count; a line too short or too
+        // uneven to read says nothing either way.
+        let read = nails.filter { [.even, .usual, .paleWithBand].contains($0.pattern.kind) }.count
         return VStack(alignment: .leading, spacing: 10) {
-            if flagged > 0 {
-                Text("Pattern seen on \(flagged) of \(nails.count) nail\(nails.count == 1 ? "" : "s")")
+            if read == 0 {
+                Text("No reading yet")
+                    .font(.title3.weight(.semibold))
+                Text("Place the dots from the base of each nail to where its pink ends.")
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if flagged > 0 {
+                Text("Pattern seen on \(flagged) of \(read) nail\(read == 1 ? "" : "s")")
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Theme.attention)
                 Text("Terry's-type nails have been linked with liver cirrhosis, heart failure and adult-onset diabetes, and also appear with normal ageing. Half-and-half nails are seen in 20–50% of people with chronic kidney disease.")
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("No band pattern on \(nails.count) nail\(nails.count == 1 ? "" : "s")")
+                Text("No band pattern on \(read) nail\(read == 1 ? "" : "s")")
                     .font(.title3.weight(.semibold))
+            }
+            if read > 0, read < nails.count {
+                Text("\(nails.count - read) of \(nails.count) couldn't be read and aren't counted.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.primary.opacity(0.65))
             }
             Text("Nail color in a photo depends on the light, the camera and skin tone. This check is experimental and hasn't been tested on enough people to know how often it's right.")
                 .font(.footnote)
@@ -403,8 +419,7 @@ struct NailCheckView: View {
 
     private func analyze(_ index: Int) {
         guard let pixels, index < nails.count else { return }
-        let samples = NailColorAnalyzer.nailProfile(pixels, from: nails[index].start, to: nails[index].end)
-        nails[index].pattern = NailColorAnalyzer.pattern(samples)
+        nails[index].pattern = NailColorAnalyzer.readNail(pixels, from: nails[index].start, to: nails[index].end)
     }
 
     /// The photo upright, in sRGB, at most 2048 px on its longer side.
@@ -446,7 +461,7 @@ private struct NailLine: View {
                 segment(at(split), at(pinkEnd), Color(red: 1, green: 0.45, blue: 0.6))
                 segment(at(pinkEnd), at(1), .gray, dashed: true)
             } else {
-                segment(a, b, .white.opacity(0.8), dashed: pattern.kind == .unclear)
+                segment(a, b, .white.opacity(0.8), dashed: pattern.kind == .unclear || pattern.kind == .tooShort)
             }
             Text("\(number)")
                 .font(.caption.weight(.bold))
