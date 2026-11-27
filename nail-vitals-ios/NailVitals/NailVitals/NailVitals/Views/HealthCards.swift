@@ -22,24 +22,46 @@ struct CardLabel: View {
     var opens = true
 
     var body: some View {
-        HStack(spacing: 6) {
-            Label(title, systemImage: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(tint)
-                .labelStyle(.titleAndIcon)
-            Spacer(minLength: 8)
-            if let date {
-                Text(date)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryText)
-                    .lineLimit(1)
+        // One line when it fits; at very large text the date goes under
+        // the name rather than squeezing it.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                name.fixedSize()
+                Spacer(minLength: 8)
+                if let date { dateText(date).fixedSize() }
+                chevron
             }
-            if opens {
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.secondaryText)
-                    .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    name
+                    if let date { dateText(date) }
+                }
+                Spacer(minLength: 8)
+                chevron
             }
+        }
+    }
+
+    private var name: some View {
+        Label(title, systemImage: symbol)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(tint)
+            .labelStyle(.titleAndIcon)
+    }
+
+    private func dateText(_ date: String) -> some View {
+        Text(date)
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondaryText)
+    }
+
+    @ViewBuilder
+    private var chevron: some View {
+        if opens {
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.secondaryText)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -162,10 +184,17 @@ struct HighlightCard<Below: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
             if latest != nil || average != nil {
                 Divider()
-                HStack(alignment: .top, spacing: Spacing.component) {
-                    if let latest { figure(latest, color: tint) }
-                    if let average { figure(average, color: Theme.secondaryText) }
-                    Spacer(minLength: 0)
+                // Side by side when they fit; stacked at very large text.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: Spacing.component) {
+                        if let latest { figure(latest, color: tint).fixedSize() }
+                        if let average { figure(average, color: Theme.secondaryText).fixedSize() }
+                        Spacer(minLength: 0)
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.tight) {
+                        if let latest { figure(latest, color: tint) }
+                        if let average { figure(average, color: Theme.secondaryText) }
+                    }
                 }
             }
             below()

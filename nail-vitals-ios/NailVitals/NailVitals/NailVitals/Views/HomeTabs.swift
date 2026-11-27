@@ -2,15 +2,16 @@
 //  HomeTabs.swift
 //  NailVitals
 //
-//  The app's home side: four tabs. Home starts a check-up (HomeView);
-//  History holds every check-up and the trends; Learn has the guides; Ask
-//  is the chat. Neutral colors here: color only marks result states.
+//  The app's three tabs, like the Health app: Summary (start an
+//  assessment, your signs, highlights), Browse (every sign, how-to pages,
+//  your data) and Ask (the chat). Each sign's history lives on its own
+//  page, opened from Summary or Browse.
 //
 
 import SwiftUI
 
 enum AppTab: Hashable {
-    case home, history, learn, ask
+    case summary, browse, ask
 }
 
 struct HomeTabs: View {
@@ -21,19 +22,16 @@ struct HomeTabs: View {
     /// Scans a printed model finger on a stand (no hand to detect).
     var onStartModelScan: () -> Void = {}
 
-    @State private var tab: AppTab = .home
+    @State private var tab: AppTab = .summary
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Home", systemImage: "house.fill", value: AppTab.home) {
-                HomeView(history: history, transition: transition, onStartScan: onStartScan,
-                         onStartModelScan: onStartModelScan)
+            Tab("Summary", systemImage: "heart.text.square.fill", value: AppTab.summary) {
+                SummaryView(history: history, transition: transition, onStartScan: onStartScan,
+                            onStartModelScan: onStartModelScan)
             }
-            Tab("History", systemImage: "clock.arrow.circlepath", value: AppTab.history) {
-                HistoryView(history: history)
-            }
-            Tab("Learn", systemImage: "book.closed.fill", value: AppTab.learn) {
-                LearnView()
+            Tab("Browse", systemImage: "square.grid.2x2.fill", value: AppTab.browse) {
+                BrowseView(history: history, onStartModelScan: onStartModelScan)
             }
             Tab("Ask", systemImage: "bubble.left.and.text.bubble.right.fill", value: AppTab.ask) {
                 // A fresh chat for each new result.

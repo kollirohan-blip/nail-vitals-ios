@@ -117,6 +117,10 @@ struct ResultGauge: View, Animatable {
                     .position(point(angle, center, radius))
             }
         }
+        // A fixed-size drawing: its labels stop growing at the largest
+        // standard text size so they never crowd the arc. The value and
+        // state next to the dial scale fully.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     /// Dial angle: 140° sits at the left end, 220° at the right end.
