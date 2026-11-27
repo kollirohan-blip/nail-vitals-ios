@@ -64,10 +64,31 @@ struct AskAssistantView: View {
 
     // MARK: - Pieces
 
+    @ViewBuilder
     private var header: some View {
+        if embedded {
+            // The tab: a large title, like Summary and Browse.
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Ask")
+                    .font(.largeTitle.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                Text(context.readings.isEmpty ? "About finger clubbing" : "About your latest result")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, Spacing.normal)
+            .padding(.bottom, Spacing.tight)
+        } else {
+            sheetHeader
+        }
+    }
+
+    private var sheetHeader: some View {
         HStack {
             Text(context.readings.isEmpty ? "Ask about finger clubbing" : "Ask about your result")
-                .font(.system(size: embedded ? 22 : 17, weight: .semibold))
+                .font(.headline)
             Spacer()
             if !embedded {
                 Button { dismiss() } label: {

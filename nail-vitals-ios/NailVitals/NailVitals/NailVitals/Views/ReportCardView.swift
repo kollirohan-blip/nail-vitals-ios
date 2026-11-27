@@ -171,10 +171,12 @@ struct ReportCardView: View {
             .accessibilityHidden(true)
     }
 
+    /// The sign's name as a colored label with its symbol, like the cards
+    /// on Summary.
     private func rowTitle(_ result: SignResult) -> some View {
-        Text(result.sign.title)
+        Label(result.sign.title, systemImage: result.sign.symbol)
             .font(.body.weight(.semibold))
-            .foregroundStyle(Theme.text)
+            .foregroundStyle(Theme.category(result.sign.group))
             .fixedSize(horizontal: false, vertical: true)
     }
 

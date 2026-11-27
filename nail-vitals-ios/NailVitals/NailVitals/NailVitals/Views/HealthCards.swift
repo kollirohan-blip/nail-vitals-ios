@@ -373,3 +373,62 @@ struct LinkRow: View {
         .contentShape(.rect)
     }
 }
+
+/// A faded, clearly labelled example of what a trend looks like, for
+/// before there is one. No numbers: it's a picture of the idea, not data.
+struct ExampleTrendCard: View {
+    let message: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.normal) {
+            HStack {
+                Text("Example")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Color.primary.opacity(0.07), in: Capsule())
+                Spacer()
+            }
+            GeometryReader { geo in
+                let w = geo.size.width, h = geo.size.height
+                // A gently varying line under a dashed limit, in gray.
+                let ys: [CGFloat] = [0.70, 0.62, 0.66, 0.58, 0.63, 0.60]
+                ZStack {
+                    Rectangle()
+                        .fill(Theme.aligned.opacity(0.08))
+                        .frame(height: h * 0.55)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: h * 0.3))
+                        p.addLine(to: CGPoint(x: w, y: h * 0.3))
+                    }
+                    .stroke(Color.primary.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    Path { p in
+                        for (i, y) in ys.enumerated() {
+                            let pt = CGPoint(x: w * CGFloat(i) / CGFloat(ys.count - 1), y: h * y)
+                            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+                        }
+                    }
+                    .stroke(Color.primary.opacity(0.3), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    ForEach(ys.indices, id: \.self) { i in
+                        Circle()
+                            .fill(Color.primary.opacity(0.3))
+                            .frame(width: 8, height: 8)
+                            .position(x: w * CGFloat(i) / CGFloat(ys.count - 1), y: h * ys[i])
+                    }
+                }
+            }
+            .frame(height: 110)
+            .accessibilityHidden(true)
+            Text(message.trimmingCharacters(in: .whitespaces))
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Spacing.normal)
+        .glassCard(cornerRadius: 20)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Example trend. \(message)")
+    }
+}
