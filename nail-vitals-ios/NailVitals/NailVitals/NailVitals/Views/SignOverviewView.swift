@@ -148,6 +148,15 @@ struct SignOverviewView: View {
 
     // MARK: - Signs not measured yet
 
+    /// "About pallor", but names keep their capitals: Terry's, Schamroth.
+    private var aboutTitle: String {
+        switch sign {
+        case .tipBands: return "About Terry's and half-and-half nails"
+        case .schamroth: return "About the Schamroth window"
+        default: return "About \(sign.title.lowercased())"
+        }
+    }
+
     @ViewBuilder
     private var notMeasured: some View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
@@ -162,7 +171,7 @@ struct SignOverviewView: View {
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        AboutCard(title: "About \(sign.title.lowercased())", text: sign.about)
+        AboutCard(title: aboutTitle, text: sign.about)
         if sign == .tipBands {
             Button { showNailCheck = true } label: {
                 Label("Try the nail appearance test", systemImage: sign.symbol)

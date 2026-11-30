@@ -18,7 +18,7 @@ struct PoseGuideView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let steps = [
-        ("hand.point.up.left.fill", "Use your right index finger. The left is fine too; pick it on Home or in the camera's ••• menu."),
+        ("hand.point.up.left.fill", "Use your right index finger. The left is fine too; pick it on Summary or in the camera's ••• menu."),
         ("rectangle.portrait", "Point it straight up in front of a plain, light wall, in good light. No plain wall? Hold a sheet of white paper behind your finger. Wood or beige backgrounds close to your skin color make the app ask for a retake."),
         ("circle.circle", "Rings can stay on. If the app can't find your finger, try taking off rings on that finger."),
         ("flashlight.on.fill", "In dim light or with harsh shadows, turn on the light from the camera's ••• menu."),
