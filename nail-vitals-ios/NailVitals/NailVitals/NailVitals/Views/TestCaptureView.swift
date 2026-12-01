@@ -465,7 +465,7 @@ struct TestCaptureView: View {
                     }
                 }
                 .onChange(of: model.task) { _, task in
-                    withAnimation { scroller.scrollTo(task, anchor: .center) }
+                    withMotion { scroller.scrollTo(task, anchor: .center) }
                 }
             }
             Text(model.allDone ? "All done. Plug the phone into the Mac and tell Claude." : model.task.instruction)

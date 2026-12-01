@@ -145,6 +145,7 @@ struct NailCheckView: View {
             Image(systemName: icon)
                 .font(.system(size: 17))
                 .frame(width: 26)
+                .accessibilityHidden(true)
                 .foregroundStyle(Color.primary.opacity(0.8))
             Text(text)
                 .font(.subheadline)
@@ -227,7 +228,7 @@ struct NailCheckView: View {
                 }
                 if zoom > 1.01 {
                     Button {
-                        withAnimation(.snappy) { zoom = 1; pan = .zero }
+                        withMotion(.snappy) { zoom = 1; pan = .zero }
                     } label: {
                         Text("1×").font(.footnote.weight(.semibold)).frame(width: 36, height: 36)
                     }
@@ -510,6 +511,7 @@ private struct Magnifier: View {
         }
         .shadow(radius: 6)
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

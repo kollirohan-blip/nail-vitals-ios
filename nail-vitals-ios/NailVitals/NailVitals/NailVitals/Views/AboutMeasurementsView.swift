@@ -95,6 +95,7 @@ struct AboutMeasurementsContent: View {
                                         .multilineTextAlignment(.leading)
                                     Image(systemName: "arrow.up.right")
                                         .font(.caption.weight(.semibold))
+                                        .accessibilityHidden(true)
                                 }
                                 .foregroundStyle(Theme.accent)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

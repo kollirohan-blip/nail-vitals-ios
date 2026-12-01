@@ -26,6 +26,13 @@ enum Motion {
     static let stagger = 0.07
 }
 
+/// `withAnimation` for the app's own screens: with Reduce Motion on, the
+/// change just happens. Use it wherever a tap moves, slides, zooms or
+/// scrolls something.
+func withMotion<Result>(_ animation: Animation? = Motion.standard, _ body: () throws -> Result) rethrows -> Result {
+    try withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : animation, body)
+}
+
 extension EnvironmentValues {
     /// False while the launch splash covers the app, so entrances wait to
     /// play until they can be seen.

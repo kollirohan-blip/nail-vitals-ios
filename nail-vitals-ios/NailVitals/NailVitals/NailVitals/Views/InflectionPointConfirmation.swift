@@ -80,6 +80,7 @@ struct InflectionPointConfirmation: View {
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(width: viewSize.width, height: viewSize.height)
+            .accessibilityHidden(true)
     }
 
     // MARK: - Markers
@@ -94,6 +95,22 @@ struct InflectionPointConfirmation: View {
             .frame(width: isSelected ? 28 : 20, height: isSelected ? 28 : 20)
             .overlay(Circle().stroke(Color.white, lineWidth: 2))
             .shadow(color: (isSelected ? Color(hex: 0x00E676) : Color(hex: 0x00E5FF)).opacity(0.7), radius: 8)
+            // VoiceOver: each dot is a button that selects it, and swiping
+            // up or down moves it along the outline, reading the new angle.
+            .accessibilityElement()
+            .accessibilityLabel(result.candidates.count > 1 ? "\(candidate.side == "left" ? "Left" : "Right") dot" : "Dot")
+            .accessibilityValue(accessibilityValue(for: candidate))
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityHint("Swipe up to move it toward the fingertip, down to move it away.")
+            .accessibilityAction { selectedSide = candidate.side }
+            .accessibilityAdjustableAction { direction in
+                selectedSide = candidate.side
+                let current = adjustedIndices[candidate.side] ?? candidate.inflectionIndex
+                // About 4 pixels per swipe; toward the tip is against the side's step.
+                let move = (direction == .increment ? -candidate.step : candidate.step) * Self.voiceOverStep
+                let index = min(max(current + move, 0), result.contourPoints.count - 1)
+                setIndex(index, for: candidate)
+            }
             .position(viewPoint)
             .gesture(
                 DragGesture()
@@ -105,6 +122,13 @@ struct InflectionPointConfirmation: View {
             .onTapGesture {
                 selectedSide = candidate.side
             }
+    }
+
+    private static let voiceOverStep = 4
+
+    private func accessibilityValue(for candidate: LovibondCandidate) -> String {
+        if noDipNote != nil, liveAngles[candidate.side] == nil { return "No dip" }
+        return String(format: "%.1f degrees", displayAngle(for: candidate.side))
     }
 
     /// Returns the point to actually draw for this candidate -- the
@@ -122,7 +146,11 @@ struct InflectionPointConfirmation: View {
     private func handleDrag(_ location: CGPoint, for candidate: LovibondCandidate, viewSize: CGSize) {
         let imagePoint = convertViewPointToImage(location, viewSize: viewSize)
         guard let nearestIndex = nearestContourIndex(to: imagePoint) else { return }
+        setIndex(nearestIndex, for: candidate)
+    }
 
+    /// Moves a dot to a contour point and re-measures the angle there.
+    private func setIndex(_ nearestIndex: Int, for candidate: LovibondCandidate) {
         adjustedIndices[candidate.side] = nearestIndex
 
         if let recomputed = angleAnalyzer.recomputeAngle(

@@ -37,6 +37,7 @@ struct IntroView: View {
                     VStack(spacing: 26) {
                         art(i)
                             .frame(height: 280)
+                            .accessibilityHidden(true)
                         VStack(spacing: 10) {
                             Text(cards[i].title)
                                 .font(.title.weight(.bold))
@@ -53,6 +54,8 @@ struct IntroView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            // VoiceOver stays on the button, so read the new card out.
+            .onChange(of: page) { AccessibilityNotification.Announcement("\(cards[page].title). \(cards[page].text)").post() }
 
             HStack(spacing: 8) {
                 ForEach(cards.indices, id: \.self) { i in
@@ -61,11 +64,12 @@ struct IntroView: View {
                         .frame(width: i == page ? 22 : 8, height: 8)
                 }
             }
-            .animation(.easeInOut(duration: 0.25), value: page)
+            .accessibilityHidden(true)
+            .motion(.easeInOut(duration: 0.25), value: page)
 
             Button(page < cards.count - 1 ? "Next" : "Start") {
                 if page < cards.count - 1 {
-                    withAnimation { page += 1 }
+                    withMotion { page += 1 }
                 } else {
                     dismiss()
                 }

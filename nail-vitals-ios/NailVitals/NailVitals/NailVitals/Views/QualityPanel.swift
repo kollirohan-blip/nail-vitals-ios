@@ -34,6 +34,7 @@ struct QualityPanel: View {
                     HStack(spacing: 10) {
                         Image(systemName: row.failed == 0 ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                             .foregroundStyle(row.failed == 0 ? Theme.aligned : Theme.adjusting)
+                            .accessibilityHidden(true)
                         Text(row.label)
                             .font(.subheadline.weight(.medium))
                         Spacer(minLength: 8)
@@ -60,7 +61,7 @@ struct QualityPanel: View {
                     .foregroundStyle(Theme.secondaryText)
             } else {
                 Button {
-                    withAnimation(Motion.standard) { showNumbers.toggle() }
+                    withMotion(Motion.standard) { showNumbers.toggle() }
                 } label: {
                     Label { Text(showNumbers ? "Hide the numbers" : "Show the numbers behind each check") }
                         icon: { DisclosureChevron(open: showNumbers) }

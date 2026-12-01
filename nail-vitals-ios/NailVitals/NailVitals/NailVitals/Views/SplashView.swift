@@ -19,6 +19,7 @@ struct SplashView: View {
     @State private var angleProgress: CGFloat = 0
     @State private var showTitle = false
     @State private var fadingOut = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -34,13 +35,14 @@ struct SplashView: View {
                         .trim(from: 0, to: angleProgress)
                         .stroke(Theme.aligned, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                         .shadow(color: Theme.aligned.opacity(0.7), radius: 6)
-                    Text("160°")
+                    Text("168°")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(Theme.aligned)
                         .opacity(angleProgress)
                         .offset(x: 72, y: -18)
                 }
                 .frame(width: 180, height: 220)
+                .accessibilityHidden(true)
 
                 VStack(spacing: 6) {
                     Text("Nail Vitals")
@@ -55,7 +57,19 @@ struct SplashView: View {
             }
         }
         .opacity(fadingOut ? 0 : 1)
+        .accessibilityElement(children: .combine)
         .task {
+            // Reduce Motion: the finished drawing, a moment to read it,
+            // then a short fade. Nothing draws, sweeps or rises.
+            if reduceMotion {
+                fingerProgress = 1; angleProgress = 1; showTitle = true
+                try? await Task.sleep(for: .milliseconds(1200))
+                onFading()
+                withAnimation(.easeIn(duration: 0.2)) { fadingOut = true }
+                try? await Task.sleep(for: .milliseconds(200))
+                onFinished()
+                return
+            }
             withAnimation(.easeInOut(duration: 0.9)) { fingerProgress = 1 }
             try? await Task.sleep(for: .milliseconds(750))
             withAnimation(.easeOut(duration: 0.5)) { angleProgress = 1 }

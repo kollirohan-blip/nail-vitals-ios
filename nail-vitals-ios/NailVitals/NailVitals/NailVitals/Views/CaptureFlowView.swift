@@ -191,6 +191,7 @@ struct CaptureFlowView: View {
                     Image(systemName: "hand.raised.fingers.spread")
                         .font(.system(size: 34))
                         .foregroundColor(Theme.adjusting)
+                        .accessibilityHidden(true)
                     Text(message)
                         .font(.body)
                         .foregroundColor(Theme.text)
@@ -642,6 +643,7 @@ private struct FingerQuestionView: View {
             Image(systemName: "hand.point.up.left")
                 .font(.system(size: 34))
                 .foregroundColor(Theme.adjusting)
+                .accessibilityHidden(true)
             Text(title)
                 .font(.title2.weight(.bold))
                 .foregroundColor(Theme.text)
@@ -692,6 +694,7 @@ private struct ReadingSavedView: View {
                     .opacity(appeared ? 1 : 0)
             }
             .frame(width: 120, height: 120)
+            .accessibilityHidden(true)
 
             VStack(spacing: 8) {
                 Text(count.map { "Reading \($0) of \(target) saved" } ?? "That one didn't work")
@@ -714,6 +717,7 @@ private struct ReadingSavedView: View {
                         .frame(width: 26, height: 6)
                 }
             }
+            .accessibilityHidden(true)
 
             VStack(spacing: 10) {
                 Button("Next reading", action: onContinue)
@@ -727,9 +731,12 @@ private struct ReadingSavedView: View {
         }
         .padding(24)
         .task {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { appeared = true }
+            withMotion(.spring(response: 0.5, dampingFraction: 0.7)) { appeared = true }
             withAnimation(.easeInOut(duration: 2.2)) { ring = 1 }
-            // Back to the camera on its own once the ring fills.
+            // Back to the camera on its own once the ring fills, except
+            // with VoiceOver on: it waits for "Next reading", so the
+            // message isn't cut off mid-sentence.
+            guard !UIAccessibility.isVoiceOverRunning else { return }
             try? await Task.sleep(for: .milliseconds(2400))
             if !Task.isCancelled { onContinue() }
         }

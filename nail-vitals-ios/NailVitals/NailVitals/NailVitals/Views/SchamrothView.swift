@@ -151,6 +151,7 @@ struct SchamrothView: View {
             Image(systemName: icon)
                 .font(.system(size: 17))
                 .frame(width: 26)
+                .accessibilityHidden(true)
                 .foregroundStyle(Color.primary.opacity(0.8))
             Text(text)
                 .font(.subheadline)
@@ -296,7 +297,7 @@ struct SchamrothView: View {
     }
 
     private func finish(windowSeen: Bool) {
-        withAnimation(.easeInOut(duration: 0.3)) { stage = .done(windowSeen: windowSeen) }
+        withMotion(.easeInOut(duration: 0.3)) { stage = .done(windowSeen: windowSeen) }
     }
 
     private func reset() {
@@ -460,7 +461,7 @@ struct SchamrothCameraView: View {
         if countdownTask != nil { cancel(); return }
         countdownTask = Task {
             for n in [3, 2, 1] {
-                withAnimation { countdown = n }
+                withMotion { countdown = n }
                 voice.speak("\(n)")
                 try? await Task.sleep(for: .seconds(1))
                 if Task.isCancelled { return }

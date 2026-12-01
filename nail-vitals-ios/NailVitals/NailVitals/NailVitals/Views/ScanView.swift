@@ -219,7 +219,7 @@ struct ScanView: View {
                 }
                 if camera.hasTorch {
                     Button {
-                        withAnimation(.easeInOut(duration: 0.2)) { camera.setTorch(!camera.torchOn) }
+                        withMotion(.easeInOut(duration: 0.2)) { camera.setTorch(!camera.torchOn) }
                     } label: {
                         Label(camera.torchOn ? "Light off" : "Light on", systemImage: camera.torchOn ? "flashlight.off.fill" : "flashlight.on.fill")
                     }
@@ -266,7 +266,7 @@ struct ScanView: View {
         .padding(.horizontal, 12)
         .frame(height: 38)
         .background(.ultraThinMaterial, in: Capsule())
-        .animation(.easeInOut(duration: 0.3), value: done)
+        .motion(.easeInOut(duration: 0.3), value: done)
         .accessibilityElement(children: .combine)
     }
 
@@ -315,7 +315,7 @@ struct ScanView: View {
                 .fill(Color.white)
                 .padding(8)
                 .scaleEffect(aligned ? 1 : 0.82)
-                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: aligned)
+                .motion(.spring(response: 0.3, dampingFraction: 0.6), value: aligned)
         }
         .frame(width: 78, height: 78)
         .shadow(radius: 10)

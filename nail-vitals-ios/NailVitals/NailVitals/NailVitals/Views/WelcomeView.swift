@@ -18,7 +18,10 @@ struct WelcomeView: View {
     @State private var understood = false
     @AppStorage("measuredHand") private var hand: MeasuredHand = .right
 
-    private let pages = 3
+    private let titles = ["Measure what's usually judged by eye",
+                          "Your photos stay on this phone",
+                          "Which finger will you measure?"]
+    private var pages: Int { titles.count }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -28,6 +31,8 @@ struct WelcomeView: View {
                 finger.tag(2)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            // VoiceOver stays on the button, so say where the page went.
+            .onChange(of: page) { AccessibilityNotification.Announcement(titles[page]).post() }
 
             HStack(spacing: 8) {
                 ForEach(0..<pages, id: \.self) { i in
@@ -41,7 +46,7 @@ struct WelcomeView: View {
 
             Button(page < pages - 1 ? "Continue" : "Get started") {
                 if page < pages - 1 {
-                    withAnimation(Motion.standard) { page += 1 }
+                    withMotion(Motion.standard) { page += 1 }
                 } else {
                     onDone()
                 }
@@ -81,7 +86,7 @@ struct WelcomeView: View {
 
     // 1. What it does, and the one thing to acknowledge.
     private var what: some View {
-        screen("Measure what's usually judged by eye") {
+        screen(titles[0]) {
             ResultGauge(angle: 167, uncertainty: 3)
                 .frame(width: 280, height: 170)
         } body: {
@@ -117,10 +122,11 @@ struct WelcomeView: View {
 
     // 2. Where the photos go.
     private var privacy: some View {
-        screen("Your photos stay on this phone") {
+        screen(titles[1]) {
             Image(systemName: "lock.iphone")
                 .font(.system(size: 96, weight: .regular))
                 .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
         } body: {
             VStack(alignment: .leading, spacing: Spacing.normal) {
                 point("iphone", "Measured on this phone", "Your photos are measured here and aren't kept.")
@@ -135,7 +141,7 @@ struct WelcomeView: View {
 
     // 3. Which finger.
     private var finger: some View {
-        screen("Which finger will you measure?") {
+        screen(titles[2]) {
             ZStack {
                 FingerProfileShape()
                     .stroke(Theme.text, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
@@ -162,6 +168,7 @@ struct WelcomeView: View {
                 .font(.title3)
                 .foregroundStyle(Theme.accent)
                 .frame(width: 30)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))

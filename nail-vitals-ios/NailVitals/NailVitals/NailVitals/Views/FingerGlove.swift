@@ -145,6 +145,7 @@ struct InstructionPill: View {
             if let symbol {
                 Image(systemName: symbol)
                     .font(.system(size: 14, weight: .bold))
+                    .accessibilityHidden(true)
             }
             Text(text)
                 .font(.system(size: 15, weight: .semibold))

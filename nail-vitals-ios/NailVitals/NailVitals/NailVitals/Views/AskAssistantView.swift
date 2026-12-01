@@ -53,7 +53,7 @@ struct AskAssistantView: View {
                 }
                 .onChange(of: messages) { _, newValue in
                     if let last = newValue.last {
-                        withAnimation { scroller.scrollTo(last.id, anchor: .bottom) }
+                        withMotion { scroller.scrollTo(last.id, anchor: .bottom) }
                     }
                 }
             }

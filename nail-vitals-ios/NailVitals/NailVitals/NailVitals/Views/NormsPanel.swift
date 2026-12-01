@@ -126,7 +126,7 @@ struct NormsPanel: View {
             .font(.caption)
             .foregroundStyle(Theme.secondaryText)
             Button {
-                withAnimation(Motion.standard) { showIndexMethod.toggle() }
+                withMotion(Motion.standard) { showIndexMethod.toggle() }
             } label: {
                 Label { Text("How it's calculated") } icon: { DisclosureChevron(open: showIndexMethod) }
                     .font(.footnote.weight(.semibold))

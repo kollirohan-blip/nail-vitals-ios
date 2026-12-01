@@ -56,6 +56,7 @@ struct PoseGuideView: View {
                                 .font(.system(size: 17, weight: .semibold))
                                 .foregroundColor(.primary.opacity(0.7))
                                 .frame(width: 26)
+                                .accessibilityHidden(true)
                             Text(step.1)
                                 .font(.subheadline)
                                 .foregroundColor(.primary.opacity(0.88))
@@ -97,6 +98,8 @@ struct PoseGuideView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .tileBackground(cornerRadius: 18)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(good ? "Do this" : "Not this"): \(caption)")
     }
 }
 

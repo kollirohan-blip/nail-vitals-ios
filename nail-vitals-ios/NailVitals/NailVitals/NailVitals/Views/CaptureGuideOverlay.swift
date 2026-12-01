@@ -70,8 +70,8 @@ struct CaptureGuideOverlay: View {
                         .id(instructionText)
                 }
             }
-            .animation(.easeInOut(duration: 0.3), value: outline != nil && fit >= Self.gloveFit)
-            .animation(.easeInOut(duration: 0.25), value: instructionText)
+            .motion(.easeInOut(duration: 0.3), value: outline != nil && fit >= Self.gloveFit)
+            .motion(.easeInOut(duration: 0.25), value: instructionText)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)

@@ -72,6 +72,7 @@ struct StateBanner: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: state.symbol)
+                    .accessibilityHidden(true)
                 Text(title)
             }
             .font(.title3.weight(.semibold))
