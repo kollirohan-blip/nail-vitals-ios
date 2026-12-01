@@ -44,3 +44,5 @@ Not what the app shows. Listed to see what the measuring code would have said.
 - **Internet photos can't measure how well the app detects clubbing.** They aren't in the app's pose.
 - **They do show the safety checks working on real clubbed hands:** no wrong "typical" result reached the screen.
 - **The next physical test is the 3D prints.** After that, real clubbed fingers scanned in the app's pose.
+
+**Second batch (Nov 30):** 47 photos from published case reports. None gave a result that counts; see `2026-11-30-openi-clubbed-photos.md`.
