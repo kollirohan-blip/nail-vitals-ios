@@ -120,7 +120,7 @@ struct ValidationCard: View {
                         .foregroundStyle(Theme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Our own development tests, last updated \(validation.updated). They show how steady the measurement is; they aren't proof that it detects clubbing.")
+                Text("From our own development tests, last updated \(validation.updated).")
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

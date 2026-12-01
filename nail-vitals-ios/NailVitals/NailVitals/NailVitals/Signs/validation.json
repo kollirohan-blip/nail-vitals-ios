@@ -1,13 +1,16 @@
 [
   {
     "sign": "clubbing",
-    "updated": "2026-10-16",
+    "updated": "2026-11-30",
     "lines": [
-      { "label": "Healthy photos measured", "value": "81, none flagged" },
-      { "label": "Scan sessions", "value": "23 over 8 days" },
+      { "label": "Photos of healthy volunteers", "value": "139" },
+      { "label": "Passed every check", "value": "84, none flagged" },
+      { "label": "Skin tones (ITA°)", "value": "light to brown" },
+      { "label": "Average nail angle", "value": "166.5° · published 168.3°" },
       { "label": "A scan vs your own average", "value": "usually within ±3.4°" },
-      { "label": "Designed healthy and clubbed shapes", "value": "read Typical and Flagged" }
+      { "label": "Simulated clubbed fingers", "value": "all 120 flagged" },
+      { "label": "Simulated healthy fingers", "value": "all 96 Typical" }
     ],
-    "note": "Computer renders of the two designs; real clubbed fingers haven't been tested yet."
+    "note": "Simulated fingers span healthy to clubbed in 11 steps."
   }
 ]

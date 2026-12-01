@@ -132,8 +132,8 @@ check("validationParses") {
     guard let data = FileManager.default.contents(atPath: appFolder + "/Signs/validation.json") else { return false }
     let all = ValidationData.parse(data)
     guard let clubbing = all[.clubbing] else { return false }
-    return clubbing.lines.count == 4 && clubbing.lines[0].label == "Healthy photos measured"
-        && clubbing.lines[0].value == "81, none flagged" && clubbing.note?.isEmpty == false
+    return clubbing.lines.count == 7 && clubbing.lines[1].label == "Passed every check"
+        && clubbing.lines[1].value == "84, none flagged" && clubbing.note?.isEmpty == false
 }
 check("validationOnlyCoversKnownSigns") {
     // An entry for a sign this build doesn't know is skipped, the rest stay.
