@@ -66,8 +66,9 @@ final class CameraManager: NSObject, ObservableObject {
     private nonisolated(unsafe) var photoOutputReady = false
     private let frameProcessingQueue = DispatchQueue(label: "camera.frame.processing")
 
-    private let guidanceEngine = GuidanceEngine()
-    private let handPoseDetector = HandPoseDetector()
+    // Used only on frameProcessingQueue.
+    private nonisolated(unsafe) let guidanceEngine = GuidanceEngine()
+    private nonisolated(unsafe) let handPoseDetector = HandPoseDetector()
 
     // The outline runs on its own queue, on every other processed frame and
     // only when the previous run has finished, so hand-pose coaching never
@@ -342,9 +343,12 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
         // NOT get silently recycled out from under us.
         if captureRequested {
             captureRequested = false
+            // A CVPixelBuffer is safe to hand to another queue once nothing
+            // writes to it; this frame is finished.
+            nonisolated(unsafe) let frame = pixelBuffer
             DispatchQueue.main.async { [weak self] in
                 self?.capturedLandmarks = landmarks
-                self?.capturedPixelBuffer = pixelBuffer
+                self?.capturedPixelBuffer = frame
             }
         }
 
@@ -399,9 +403,10 @@ extension CameraManager {
         outlineFrameCount += 1
         guard !outlineBusy, outlineFrameCount % 2 == 0 else { return }
         outlineBusy = true
+        nonisolated(unsafe) let frame = pixelBuffer
         outlineQueue.async { [weak self] in
             guard let self else { return }
-            let (outline, hand) = self.outlineTracker.outline(in: pixelBuffer, hand: landmarks)
+            let (outline, hand) = self.outlineTracker.outline(in: frame, hand: landmarks)
             let ms = self.outlineTracker.lastDurationMs
             self.frameProcessingQueue.async {
                 self.outlineBusy = false
@@ -446,8 +451,9 @@ extension CameraManager: AVCapturePhotoCaptureDelegate {
             requestFrameCapture()
             return
         }
+        nonisolated(unsafe) let rawBuffer = raw
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let buffer = Self.uprightPortrait(raw) ?? raw
+            let buffer = Self.uprightPortrait(rawBuffer) ?? rawBuffer
             // Own detector instance: the live one belongs to frameProcessingQueue.
             let landmarks = HandPoseDetector().detect(in: buffer)
             DispatchQueue.main.async {

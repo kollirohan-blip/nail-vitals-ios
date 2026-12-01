@@ -118,7 +118,6 @@ final class AngleAnalyzer {
             }
         }
 
-        let perimeter = contourPerimeter(points)
         // CORRECTED: my first attempt at this (bumping the old 0.12
         // perimeter-fraction up to 0.30) was WRONG -- based on a
         // misread screenshot, I assumed both candidates were

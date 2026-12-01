@@ -14,7 +14,7 @@ import SwiftUI
 /// One study participant: a code and optional rough skin-tone group, age
 /// range and sex (added Oct 14, so the study can later check whether
 /// those change the readings; nil in lists saved before).
-struct StudyParticipant: Codable, Identifiable, Equatable {
+nonisolated struct StudyParticipant: Codable, Identifiable, Equatable {
     var code: String
     var skinTone: String  // "", "lighter", "medium", "darker"
     var ageRange: String? = nil
@@ -25,7 +25,7 @@ struct StudyParticipant: Codable, Identifiable, Equatable {
 /// The participant list, kept in UserDefaults as JSON.
 enum StudyRoster {
     static let currentKey = "studyCurrentParticipant"
-    static let listKey = "studyParticipants"
+    nonisolated static let listKey = "studyParticipants"
 
     static let skinTones: [(tag: String, name: String)] = [("", "Not recorded"), ("lighter", "Lighter"), ("medium", "Medium"), ("darker", "Darker")]
     static let ageRanges: [(tag: String, name: String)] = [("", "Age?"), ("under18", "Under 18"), ("18-39", "18–39"),
@@ -33,7 +33,7 @@ enum StudyRoster {
     static let sexes: [(tag: String, name: String)] = [("", "Sex?"), ("female", "Female"), ("male", "Male")]
 
     /// The saved participant with this code, if any.
-    static func participant(_ code: String) -> StudyParticipant? {
+    nonisolated static func participant(_ code: String) -> StudyParticipant? {
         decode(UserDefaults.standard.string(forKey: listKey) ?? "").first { $0.code == code }
     }
 
@@ -43,7 +43,7 @@ enum StudyRoster {
     static let lightings: [(tag: String, name: String)] = [("", "Not recorded"), ("room", "Room light"), ("daylight", "Daylight"),
                                                           ("dim", "Dim"), ("bright", "Bright lamp")]
 
-    static func decode(_ json: String) -> [StudyParticipant] {
+    nonisolated static func decode(_ json: String) -> [StudyParticipant] {
         guard let data = json.data(using: .utf8),
               let list = try? JSONDecoder().decode([StudyParticipant].self, from: data), !list.isEmpty
         else { return [StudyParticipant(code: "P1", skinTone: "")] }

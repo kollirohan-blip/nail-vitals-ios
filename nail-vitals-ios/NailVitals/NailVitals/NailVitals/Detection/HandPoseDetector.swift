@@ -193,7 +193,7 @@ nonisolated struct FingerChain {
 extension HandPoseDetector {
     /// Every hand in the picture (up to `maxHands`), each with whichever of
     /// its four fingers Vision found. Image pixels, top-left origin.
-    func detectFingers(in pixelBuffer: CVPixelBuffer, maxHands: Int = 2) -> [[FingerChain]] {
+    nonisolated func detectFingers(in pixelBuffer: CVPixelBuffer, maxHands: Int = 2) -> [[FingerChain]] {
         let request = VNDetectHumanHandPoseRequest()
         request.maximumHandCount = maxHands
         let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .up, options: [:])

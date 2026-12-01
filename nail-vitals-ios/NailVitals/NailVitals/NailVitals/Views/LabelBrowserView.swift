@@ -119,10 +119,10 @@ enum HumanLabelStore {
     /// it is copied out.
     static func zipAllCaptures() async -> URL? {
         guard let root = capturesRoot else { return nil }
+        let device = UIDevice.current.name.filter { $0.isLetter || $0.isNumber }
         return await Task.detached(priority: .userInitiated) { () -> URL? in
             let formatter = DateFormatter()
             formatter.dateFormat = "yyyyMMdd-HHmm"
-            let device = UIDevice.current.name.filter { $0.isLetter || $0.isNumber }
             let dest = FileManager.default.temporaryDirectory
                 .appendingPathComponent("NailVitals-\(device)-\(formatter.string(from: Date())).zip")
             var result: URL?
@@ -148,11 +148,11 @@ enum HumanLabelStore {
         String(initials.uppercased().filter { $0.isLetter || $0.isNumber }.prefix(6))
     }
 
-    static func url(in folder: URL, labeler: String) -> URL {
+    nonisolated static func url(in folder: URL, labeler: String) -> URL {
         folder.appendingPathComponent("label-\(labeler).json")
     }
 
-    static func load(in folder: URL, labeler: String) -> HumanLabel? {
+    nonisolated static func load(in folder: URL, labeler: String) -> HumanLabel? {
         guard !labeler.isEmpty, let data = try? Data(contentsOf: url(in: folder, labeler: labeler)) else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601

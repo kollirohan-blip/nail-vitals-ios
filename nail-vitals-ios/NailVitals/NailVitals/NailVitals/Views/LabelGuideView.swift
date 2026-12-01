@@ -44,7 +44,7 @@ struct LabelGuideView: View {
     }
 
     private func tip(_ name: String, _ text: String) -> some View {
-        (Text(name + ": ").bold() + Text(text))
+        Text("\(Text(name + ": ").bold())\(text)")
             .font(.system(size: 14))
             .foregroundColor(.white.opacity(0.88))
             .fixedSize(horizontal: false, vertical: true)

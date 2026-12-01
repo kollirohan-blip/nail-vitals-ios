@@ -100,7 +100,7 @@ private struct Crosshair: Shape {
 }
 
 /// An icon for the next move.
-struct DirectionCue {
+nonisolated struct DirectionCue {
     let symbol: String
 
     init?(_ direction: GuidanceDirection) {

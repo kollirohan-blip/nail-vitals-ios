@@ -17,7 +17,7 @@
 import UIKit
 
 /// Turn off before handing the app to anyone outside the team.
-let saveCapturesForTesting = true
+nonisolated let saveCapturesForTesting = true
 
 nonisolated struct CaptureJoint: Codable {
     let x: Double

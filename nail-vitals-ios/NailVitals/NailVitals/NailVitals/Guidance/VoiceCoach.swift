@@ -75,7 +75,8 @@ final class VoiceCoach: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         }
     }
 
-    private let synthesizer = AVSpeechSynthesizer()
+    // Only touched on the main actor; the delegate callbacks don't use it.
+    private nonisolated(unsafe) let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
     private var lastCue: Cue?
     private var lastSpokenAt = Date.distantPast
