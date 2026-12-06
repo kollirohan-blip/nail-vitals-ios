@@ -773,6 +773,30 @@ func runDiagnose(_ folders: [String], names: [String]) {
     }
 }
 
+// MARK: - Pose data for the pose-correction fit (2026-12-05)
+
+/// One CSV line per capture: the method-1 reading, the app's checks, and the
+/// pose factors hand pose measures, for fitting outside Swift.
+func runPoseData(_ folders: [String]) {
+    let all = loadCaptures(folders).filter { !$0.name.contains("~") }
+    print("name,participant,hand,usable,gated,cuticle_ok,profile,hyponychial,ratio,fill,dip_flex,pip_flex,tilt,spread,sharpness,contrast,reach_ratio,cuticle_level")
+    for c in all {
+        var cuticleOK = "", reachRatio = Double.nan, level = Double.nan
+        if let side = c.nailOnPlus, let m1 = c.v1Angle,
+           let p = DorsalProfile(contour: c.contour, tip: c.tip, dip: c.dip, nailOnPlus: side) {
+            if let check = CuticleCheck.measure(contour: c.contour, tip: c.tip, dip: c.dip, nailOnPlus: side, reading: m1) {
+                cuticleOK = check.passed ? "1" : "0"
+            }
+            if let t0 = thickness(c.contour, tip: c.tip, dip: c.dip, atLevel: 0.15 * p.reach), t0 > 0 { reachRatio = p.reach / t0 }
+            if let q = c.v1Point, let f = FingerSignsAnalyzer.FingerFrame(tip: c.tip, dip: c.dip) { level = Double(f.along(q)) / p.reach }
+        }
+        func f(_ v: Double?) -> String { v.map { $0.isNaN ? "" : String(format: "%.4f", $0) } ?? "" }
+        print([c.name, c.participant, c.hand, c.usable ? "1" : "0", c.gated ? "1" : "0", cuticleOK,
+               f(c.v1Angle), f(c.hyponychial), f(c.depthRatio), f(c.fill), f(c.dipFlexion), f(c.pipFlexion),
+               f(c.tilt), f(c.knuckleSpread), f(c.sharpness), f(c.contrast), f(reachRatio), f(level)].joined(separator: ","))
+    }
+}
+
 // MARK: - Entry
 
 let arguments = Array(CommandLine.arguments.dropFirst())
@@ -789,6 +813,8 @@ case "ambiguity":
     runAmbiguity(Array(arguments.dropFirst()))
 case "jitter":
     runJitter(arguments.count > 1 ? arguments[1] : "")
+case "posedata":
+    runPoseData(Array(arguments.dropFirst()))
 case "diagnose":
     let rest = Array(arguments.dropFirst())
     runDiagnose(rest.filter { $0.contains("/") }, names: rest.filter { !$0.contains("/") })
