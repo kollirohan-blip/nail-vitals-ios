@@ -132,7 +132,10 @@ check("validationParses") {
     guard let data = FileManager.default.contents(atPath: appFolder + "/Signs/validation.json") else { return false }
     let all = ValidationData.parse(data)
     guard let clubbing = all[.clubbing] else { return false }
-    return clubbing.lines.count == 7 && clubbing.lines[1].label == "Passed every check"
+    // 6 lines: the "a scan vs your own average" ± line is held off the card
+    // until the December repeat scans settle it (decided Dec 7, 2026).
+    return clubbing.lines.count == 6 && clubbing.lines[1].label == "Passed every check"
+        && !clubbing.lines.contains { $0.value.contains("±") }
         && clubbing.lines[1].value == "84, none flagged" && clubbing.note?.isEmpty == false
 }
 check("validationOnlyCoversKnownSigns") {
