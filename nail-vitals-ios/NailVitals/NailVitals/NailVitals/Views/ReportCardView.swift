@@ -180,11 +180,12 @@ struct ReportCardView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The sign's one number; the nail angle carries its day-to-day range.
+    /// The sign's one number. No ± here until the December repeat scans back a
+    /// day-to-day range; the sign's own page still explains it.
     @ViewBuilder
     private func rowValue(_ result: SignResult, _ report: CheckupReport) -> some View {
         let text: String? = result.sign == .clubbing && !report.noDip
-            ? result.value.map(SignKind.lovibond.withUncertainty) ?? result.valueText
+            ? result.value.map(SignKind.lovibond.formatted) ?? result.valueText
             : result.valueText
         if let text {
             Text(text)

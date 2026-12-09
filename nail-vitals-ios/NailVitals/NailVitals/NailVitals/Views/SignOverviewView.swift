@@ -121,7 +121,9 @@ struct SignOverviewView: View {
         return NavigationLink(value: AppRoute.assessment(latest.id)) {
             SummaryCard(symbol: "doc.text.magnifyingglass", title: "Latest assessment", tint: Theme.accent,
                         date: ReportCardView.dayText(latest.date),
-                        value: report.noDip ? "≥180°" : angle.map { SignKind.lovibond.withUncertainty($0) },
+                        // No ± here until the December repeat scans back a day-to-day range;
+                        // the assessment's own page still explains it.
+                        value: report.noDip ? "≥180°" : angle.map { SignKind.lovibond.formatted($0) },
                         unit: "nail angle", state: report.overall, note: checks)
         }
         .buttonStyle(.pressableCard)
