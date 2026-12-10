@@ -55,8 +55,16 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Label("Your photos are measured on this phone and aren't kept.", systemImage: "iphone")
-                    Label("Only the measured numbers are saved, on this phone.", systemImage: "number")
+                    // A research build (saveCapturesForTesting) keeps every
+                    // scan photo for the accuracy study, so the usual
+                    // "aren't kept" promise would be false there.
+                    if saveCapturesForTesting {
+                        Label("Research build: scan photos are saved on this phone for the accuracy study and never sent anywhere by the app. They leave the phone only if you share them from Study.", systemImage: "iphone")
+                        Label("Your measured numbers are saved on this phone too. Deleting results below doesn't remove the study photos.", systemImage: "number")
+                    } else {
+                        Label("Your photos are measured on this phone and aren't kept.", systemImage: "iphone")
+                        Label("Only the measured numbers are saved, on this phone.", systemImage: "number")
+                    }
                     Label("Ask sends your numbers and your question to an AI service, never a photo.", systemImage: "bubble.left.and.text.bubble.right")
                     LabeledContent("Saved assessments", value: "\(history.sessions.count)")
                     Button("Delete all results on this phone", role: .destructive) { confirmDelete = true }
