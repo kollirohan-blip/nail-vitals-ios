@@ -129,8 +129,14 @@ struct WelcomeView: View {
                 .accessibilityHidden(true)
         } body: {
             VStack(alignment: .leading, spacing: Spacing.normal) {
-                point("iphone", "Measured on this phone", "Your photos are measured here and aren't kept.")
-                point("number", "Only numbers are saved", "The app keeps the measurements, never the pictures.")
+                // Research builds (saveCapturesForTesting) keep the photos.
+                if saveCapturesForTesting {
+                    point("iphone", "Measured on this phone", "Research build: your scan photos are saved here for the accuracy study. The app never sends them anywhere.")
+                    point("number", "Numbers are saved too", "The app keeps your measurements on this phone as well.")
+                } else {
+                    point("iphone", "Measured on this phone", "Your photos are measured here and aren't kept.")
+                    point("number", "Only numbers are saved", "The app keeps the measurements, never the pictures.")
+                }
                 point("bubble.left.and.text.bubble.right", "Ask is optional", "If you ask a question, your numbers and the question go to an AI service. A photo never does.")
             }
             .padding(Spacing.normal)

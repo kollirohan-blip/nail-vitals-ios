@@ -7,8 +7,8 @@
 //  signs on its own number line, why the app thinks so (the checks, with
 //  their numbers one tap away), how accurate the measurement is (our own
 //  test data), your earlier results, where you sit among healthy fingers,
-//  and the sources. Photos aren't kept, so the proof is the numbers and
-//  checks of each reading.
+//  and the sources. Photos aren't kept (research builds save them for the
+//  study), so the proof is the numbers and checks of each reading.
 //
 
 import SwiftUI
@@ -217,9 +217,12 @@ struct SignDetailView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Photos aren't kept: these numbers are what the result is built from.")
+                Text(saveCapturesForTesting
+                     ? "These numbers are what the result is built from. In this research build the photos are also saved on this phone for the study."
+                     : "Photos aren't kept: these numbers are what the result is built from.")
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text((provenance ?? .current()).summary)
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)

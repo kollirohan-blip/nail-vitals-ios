@@ -77,7 +77,9 @@ struct AssessmentsListView: View {
                     }
                     .buttonStyle(.pressableCard)
                 }
-                Text("Only the numbers are saved, on this phone. Photos aren't kept.")
+                Text(saveCapturesForTesting
+                     ? "Research build: your numbers and scan photos are saved on this phone. The app never sends them anywhere."
+                     : "Only the numbers are saved, on this phone. Photos aren't kept.")
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
                     .padding(.top, Spacing.tight)

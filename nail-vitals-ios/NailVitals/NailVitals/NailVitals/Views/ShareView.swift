@@ -26,7 +26,9 @@ struct ShareView: View {
                     .init(symbol: "list.bullet.clipboard", title: "What's included",
                           text: "The date, the finger, the three signs with your nail-angle readings, and the published limits with their source."),
                     .init(symbol: "lock", title: "Private",
-                          text: "It's made on this phone. Photos are never included; the app doesn't keep them."),
+                          text: saveCapturesForTesting
+                              ? "It's made on this phone. Photos are never included. This research build saves them on this phone for the accuracy study."
+                              : "It's made on this phone. Photos are never included; the app doesn't keep them."),
                 ]) {
                     if let latest = history.latest {
                         Button { share(latest) } label: {
